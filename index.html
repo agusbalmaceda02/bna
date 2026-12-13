@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#38A6DF">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BNA+ Sim">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Nueva BNA+ | Simulador educativo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --stamp-h: calc(28px + env(safe-area-inset-top, 0px));
+    --sky:#38A6DF; --sky-d:#2A8FC8; --sky-dd:#1F78AD;
+    --navy:#0B3A63; --blue-700:#1F78AD; --blue-600:#1F78AD; --blue-500:#2A8FC8;
+    --blue-100:#E3F2FB; --blue-50:#EFF1F3; --ink:#1b2a3a; --muted:#5b6b7b; --line:#C9D6E2;
+    --orange:#F28A3C; --orange-d:#E8691A; --pos:#0E8F5B; --neg:#B3261E;
+  }
+  html,body{margin:0;background:#D5DCE3}
+  body{font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+  *:focus-visible{outline:3px solid #7FC4EE;outline-offset:2px}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  button:disabled{opacity:.6;cursor:default}
+
+  /* Sello fijo de simulación: siempre visible, no se puede cerrar */
+  #stamp{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--stamp-h);padding-top:env(safe-area-inset-top,0px);
+    background:#FFD84D;color:#3a2a00;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+  #app{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--blue-50);padding-top:var(--stamp-h);padding-bottom:120px}
+
+  .top{background:var(--sky);color:#fff;padding:10px 16px 16px;border-radius:0 0 26px 26px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:48px}
+  .topbar button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff}
+  .logo{font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .logo i{font-style:normal;color:var(--orange)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sky-d);border-radius:16px;padding:4px;margin-top:8px}
+  .seg button{padding:12px 8px;border-radius:12px;font-weight:700;font-size:16px;color:#E6F4FC}
+  .seg button.on{background:var(--sky-dd);color:#fff;font-weight:800;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+
+  .hello{display:flex;align-items:center;justify-content:space-between;color:#fff;font-weight:700;font-size:15px;margin-top:4px}
+  .hello .who{display:flex;align-items:center;gap:8px}
+  .hello button{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;margin-left:8px;color:#fff}
+  .accts{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:16px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .accts::-webkit-scrollbar{display:none}
+  .acct{flex:none;width:calc(100% - 56px);scroll-snap-align:start;background:#fff;border-radius:20px;padding:16px;box-shadow:0 2px 10px rgba(11,58,99,.08)}
+  .acct .share{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--sky-dd);padding:6px 0 6px 8px}
+  .dots{display:flex;justify-content:center;gap:8px;margin-top:8px}
+  .dots button{position:relative;width:8px;height:8px;border-radius:4px;background:#B8C6D3;padding:0;transition:width .2s}
+  .dots button::after{content:"";position:absolute;inset:-10px -6px}
+  .dots button.on{background:var(--sky-dd);width:22px}
+  .pill{display:inline-block;border:1.5px solid #8aa0b3;border-radius:999px;padding:4px 16px;font-size:14px;color:#44586a;font-weight:600}
+  .bal{font-size:34px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink)}
+
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 16px;margin-top:16px}
+  .tile{background:#fff;border-radius:16px;padding:12px 4px 10px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;font-weight:600;font-size:12.5px;line-height:1.2;text-align:center;color:#33465a;box-shadow:0 1px 6px rgba(11,58,99,.07)}
+  .tile svg{color:var(--orange-d);flex:none}
+  .tile:active{transform:scale(.97);background:#FFF3EA}
+
+  .debt{margin:16px 16px 0;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px}
+  .btn-sm{background:var(--sky-dd);color:#fff;font-weight:800;font-size:13px;padding:10px 14px;border-radius:12px;white-space:nowrap}
+
+  .pcards{display:flex;gap:12px;overflow-x:auto;padding:0 16px 4px;scroll-snap-type:x mandatory}
+  .pcard{flex:none;width:236px;height:132px;border-radius:16px;color:#fff;padding:14px;position:relative;scroll-snap-align:start;overflow:hidden}
+  .pcard.a{background:linear-gradient(120deg,#0c1d2b 0 38%,#1aa0c4 38% 100%)}
+  .pcard.b{background:#0B4A75}
+  .pcard .chip2{width:34px;height:24px;border-radius:6px;background:#E9C46A}
+  .pcard .tag{position:absolute;top:12px;right:12px;border:1.5px solid rgba(255,255,255,.8);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
+  .pcard .num{position:absolute;left:14px;bottom:12px;font-size:19px;font-weight:700;letter-spacing:.04em}
+  .pcard .sim{position:absolute;right:12px;bottom:12px;font-size:10px;font-weight:800;opacity:.8}
+  .benef{display:flex;margin:16px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 6px rgba(11,58,99,.07)}
+  .benef .l{background:var(--orange);width:104px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+  .benef .r{padding:14px}
+  .benef .r h3{color:var(--orange-d);font-weight:800;font-size:17px}
+  .benef .r p{font-size:13.5px;color:#44586a;margin-top:4px;line-height:1.35}
+  .benef .r button{margin-top:10px;background:var(--orange-d);color:#fff;font-weight:800;font-size:13px;padding:10px 12px;border-radius:10px;width:100%}
+
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:30;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  .nav .bar{position:relative;background:#fff;border-radius:22px;box-shadow:0 4px 20px rgba(11,58,99,.18);display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:center;height:64px}
+  .nav .bar>button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:700;color:#4a5d6f;height:100%;justify-content:center;position:relative}
+  .nav .bar>button.on{color:var(--ink)}
+  .nav .bar>button.on::after{content:"";position:absolute;left:22%;right:22%;bottom:6px;height:3px;border-radius:2px;background:var(--orange)}
+  .nav .bar>button svg{color:var(--orange-d)}
+  .nav .qr{position:absolute;left:50%;top:-26px;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;background:var(--orange-d);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(232,105,26,.45);border:4px solid var(--blue-50)}
+
+  .sec-title{font-size:18px;font-weight:800;color:var(--navy);padding:22px 20px 8px}
+  .mv{width:100%;display:flex;align-items:center;gap:12px;padding:12px 20px;text-align:left;background:transparent;border-bottom:1px solid #E1EAFB}
+  .mv:active{background:var(--blue-100)}
+  .mv .ic{width:42px;height:42px;border-radius:50%;background:#FFF0E3;color:var(--orange-d);display:flex;align-items:center;justify-content:center;flex:none}
+  .mv .tt{flex:1;min-width:0}
+  .mv .tt p:first-child{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mv .tt p:last-child{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .mv .am{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pos{color:var(--pos)} .neg{color:var(--ink)}
+  .empty{margin:8px 20px;padding:22px;border:1.5px dashed var(--line);border-radius:16px;color:var(--muted);font-size:14.5px;text-align:center;line-height:1.45}
+
+  /* Capas a pantalla completa (formularios y comprobante) */
+  .layer{position:fixed;top:var(--stamp-h);bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--blue-50);display:flex;flex-direction:column}
+  .layer[hidden]{display:none!important}
+  #sheet{z-index:40} #receipt{z-index:50}
+  .lhead{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--sky);color:#fff}
+  .lhead button{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+  .lhead h1{font-size:18px;font-weight:800;color:#fff}
+  .lbody{flex:1;overflow-y:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+
+  .lbl{display:block;font-weight:800;font-size:14px;margin-bottom:6px;color:var(--navy)}
+  .inp{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:14px;font-size:17px;background:#fff;color:var(--ink);outline:none;font-family:inherit}
+  .inp:focus,.amt:focus-within{border-color:var(--blue-500);box-shadow:0 0 0 3px rgba(47,111,234,.2)}
+  .amt{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:0 14px}
+  .amt span{font-size:26px;font-weight:800;color:var(--muted)}
+  .amt-inp{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;font-size:30px;font-weight:800;padding:12px 8px;font-variant-numeric:tabular-nums;font-family:inherit;color:var(--ink)}
+  .hint{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .err{min-height:20px;color:var(--neg);font-size:14px;font-weight:700}
+  .btn{display:block;width:100%;border-radius:16px;padding:16px;font-weight:800;font-size:16px;text-align:center}
+  .btn-primary{background:var(--blue-600);color:#fff}
+  .btn-primary:active{background:var(--blue-700)}
+  .btn-ghost{background:var(--blue-100);color:var(--blue-700)}
+  .card{background:#fff;border:1.5px solid #DCE6FA;border-radius:18px;padding:6px 16px}
+  .row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #EAF0FC;font-size:14.5px}
+  .row:last-child{border-bottom:0}
+  .row dt{color:var(--muted)} .row dd{font-weight:700;text-align:right;word-break:break-word}
+  .big{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--navy)}
+  .opt{width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:#fff;border:1.5px solid #DCE6FA;border-radius:18px;padding:16px}
+  .opt:active{background:var(--blue-100)}
+  .opt .ic{width:46px;height:46px;border-radius:14px;background:#FFF0E3;color:var(--orange-d);display:flex;align-items:center;justify-content:center;flex:none}
+  .chip{padding:8px 12px;border-radius:999px;background:var(--blue-100);color:var(--blue-700);font-weight:700;font-size:13px}
+  .chip.on{background:var(--blue-600);color:#fff}
+  .callout{background:#FFF6D6;border:1.5px solid #F3D874;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;color:#4a3800}
+
+  .okc{width:84px;height:84px;margin:8px auto 0;border-radius:50%;background:var(--blue-600);color:#fff;display:flex;align-items:center;justify-content:center;animation:pop .35s ease-out}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+  .ticket{position:relative;overflow:hidden;background:#fff;border:1.5px solid #DCE6FA;border-radius:20px;margin:16px;padding:22px 18px}
+  .wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:800;color:var(--sky-dd);opacity:.07;transform:rotate(-24deg);pointer-events:none;letter-spacing:.04em}
+  .fine{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.4}
+
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:90;max-width:380px;width:calc(100% - 32px);background:var(--navy);color:#fff;font-weight:700;font-size:14px;padding:13px 16px;border-radius:14px;text-align:center}
+  #toast[hidden]{display:none}
+
+  .lhead[hidden],.lhead button[hidden]{display:none!important}
+  *,*::before,*::after{box-sizing:border-box}
+  .lbody{display:flex;flex-direction:column}
+  .lbody>*{flex-shrink:0}
+  .stack{padding:16px}
+  .stack>*+*{margin-top:16px}
+  .spin{width:46px;height:46px;border:4px solid #D6E6F2;border-top-color:var(--sky-dd);border-radius:50%;animation:rot .9s linear infinite}
+  .spin.sm{width:20px;height:20px;border-width:3px;border-color:rgba(255,255,255,.45);border-top-color:#fff;display:inline-block;vertical-align:middle}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  .loadwrap{flex:1 0 auto;min-height:62vh;display:flex;align-items:center;justify-content:center;background:#fff}
+  .btn-orange{background:var(--orange-d);color:#fff}
+  .btn-orange:active{background:#cf5a10}
+  .btn-orange:disabled{background:#cfd6dd;color:#fff;opacity:1}
+  .newtr{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;background:#fff;text-align:left;font-weight:700;font-size:16px;color:var(--ink);border-bottom:1px solid #E1E8EF}
+  .newtr svg{color:var(--orange-d)}
+  .newtr:active{background:#FFF3EA}
+  .tabs2{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-bottom:1px solid #E1E8EF}
+  .tabs2 button{padding:14px 6px;font-weight:600;color:#7b8a99;font-size:15px;border-bottom:2px solid transparent}
+  .tabs2 button.on{color:var(--ink);border-bottom-color:var(--sky-dd);font-weight:800}
+  .reflbl{font-size:13px;font-weight:700;color:#44586a}
+  .searchf{display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--line);padding:4px 2px;color:#7b8a99}
+  .searchf input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;padding:8px 0;font-family:inherit;color:var(--ink)}
+  .ct{display:flex;gap:12px;padding:14px 16px;background:#fff;border-bottom:1px solid #EAF0F5;width:100%;text-align:left;align-items:flex-start;cursor:pointer}
+  .ct:active{background:var(--blue-100)}
+  .ct .tx{flex:1;min-width:0}
+  .av{width:40px;height:40px;border-radius:50%;background:#55AEE0;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}
+  .ct .nm{font-weight:700;font-size:15px}
+  .ct .sm{font-size:12.5px;color:#5b6b7b;margin-top:2px;word-break:break-all;line-height:1.35}
+  .kebab{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#5b6b7b;flex:none}
+  .amtcard{background:#fff;border-radius:16px;padding:16px;text-align:center}
+  .amtcard label{font-size:14px;font-weight:700;color:#44586a}
+  .amtcard .line{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:6px}
+  .amtcard .line span{font-size:30px;font-weight:800;color:var(--muted)}
+  .amtcard input{width:62%;border:0;outline:0;font-size:32px;font-weight:800;font-family:inherit;background:transparent;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .tgl{display:flex;align-items:center;gap:10px;font-weight:600;color:#44586a}
+  .tgl input{width:42px;height:24px;accent-color:var(--sky-dd)}
+  .footbar{position:sticky;bottom:0;margin-top:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--blue-50)}
+  .okwrap{flex:1 0 auto;display:flex;flex-direction:column;background:var(--blue-50)}
+  .okgreen{background:#2E8B2E;height:120px;border-radius:0 0 24px 24px;display:flex;justify-content:flex-end;padding:10px 12px}
+  .okgreen button{width:40px;height:40px;color:#fff;display:flex;align-items:center;justify-content:center}
+  .okcard{margin:-76px 16px 0;background:#fff;border-radius:20px;padding:22px 16px;text-align:center;box-shadow:0 2px 10px rgba(11,58,99,.1)}
+  .okring{width:64px;height:64px;border-radius:50%;background:#CDE7C9;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+  .okring span{width:40px;height:40px;border-radius:50%;background:#2E8B2E;color:#fff;display:flex;align-items:center;justify-content:center}
+  .pillbar{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(11,58,99,.1);margin-bottom:12px}
+  .pillbar button{padding:14px 6px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;color:#4a5d6f}
+  .pillbar svg{color:var(--orange-d)}
+  .rc{position:relative;overflow:hidden;background:#fff;margin:12px;border-radius:16px;padding:18px 18px 22px;box-shadow:0 2px 10px rgba(11,58,99,.08)}
+  .rc .rlogo{position:relative;font-size:26px;font-weight:800;color:var(--sky-d);letter-spacing:-.02em}
+  .rc .rlogo i{font-style:normal;color:var(--orange)}
+  .rc .f{margin-top:14px;position:relative}
+  .rc .f small{display:block;font-size:12.5px;color:#8996a3}
+  .rc .f b{display:block;font-size:15px;font-weight:700;color:#38485a;word-break:break-word}
+  .rc h3{margin-top:20px;font-size:17px;font-weight:700;color:#38485a;position:relative}
+  .rc .chip-ok{display:inline-block;background:#CDE7C9;color:#2E6B26;font-weight:700;font-size:12.5px;padding:4px 12px;border-radius:8px;margin-top:4px}
+  .rc .hx{font-size:13px;word-break:break-all}
+  .ghostbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-weight:800;color:#4a5d6f;margin-bottom:8px}
+  .ghostbtn svg{color:var(--orange-d)}
+  select.inp{appearance:auto;background:#fff}
+
+  /* utilidades mínimas (reemplazan a Tailwind para que funcione offline) */
+  .p-5{padding:20px}.p-6{padding:24px}.px-4{padding-inline:16px}.px-5{padding-inline:20px}.pt-2{padding-top:8px}.mt-3{margin-top:12px}.mt-6{margin-top:24px}
+  .text-center{text-align:center}.text-sm{font-size:14px}.text-xl{font-size:20px}.font-bold{font-weight:700}.font-extrabold{font-weight:800}
+  .block{display:block}.flex{display:flex}.flex-1{flex:1 1 0%}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:8px}
+  .space-y-3>*+*{margin-top:12px}.space-y-4>*+*{margin-top:16px}.space-y-5>*+*{margin-top:20px}
+  .loadwrap[hidden]{display:none}
+  #shareSheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
+  #shareSheet .shbg{position:absolute;inset:0;background:rgba(11,58,99,.45)}
+  #shareSheet .shbox{position:relative;width:100%;max-width:430px;background:var(--blue-50);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+  .hav{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block}
+  .errring{width:68px;height:68px;border-radius:50%;background:#FFE9D6;color:var(--orange-d);display:flex;align-items:center;justify-content:center;margin:0 auto}
+
+  /* Inicio de sesión */
+  #login{position:fixed;top:var(--stamp-h);bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:55;background:#fff;display:flex;flex-direction:column;overflow-y:auto}
+  #login[hidden]{display:none}
+  .lg-top{flex:none;height:210px;background:linear-gradient(180deg,#2D9CDB 0%,#7CC8EE 100%);display:flex;align-items:center;justify-content:center}
+  .lg-logo{color:#fff;font-size:42px;font-weight:800;letter-spacing:-.03em}
+  .lg-logo i{font-style:normal;color:var(--orange)}
+  .lg-card{flex:1 0 auto;margin-top:-34px;background:#fff;border-radius:28px 28px 0 0;padding:26px 24px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+  .lg-who{display:flex;align-items:center;gap:14px}
+  .lg-av{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}
+  .lg-who p{font-weight:700;font-size:17px;color:#44586a;word-break:break-word}
+  .lg-field{margin-top:26px}
+  .lg-field label{font-size:13px;font-weight:700;color:#7b8a99}
+  .lg-inp{display:flex;align-items:center;border-bottom:1.5px solid var(--line)}
+  .lg-inp:focus-within{border-bottom-color:var(--sky-dd)}
+  .lg-inp input{flex:1;min-width:0;border:0;outline:0;font-size:17px;padding:10px 0;font-family:inherit;background:transparent;color:var(--ink)}
+  .lg-inp button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#7b8a99}
+  .lg-link{display:block;width:100%;text-align:center;color:var(--orange-d);font-weight:700;margin-top:24px;padding:8px}
+  .lg-bottom{margin-top:auto;padding-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lg-bottom button{display:flex;align-items:center;gap:8px;font-weight:600;color:#4a5d6f;font-size:14px;padding:10px 4px;text-align:left}
+  .lg-bottom svg{color:var(--orange-d);flex:none}
+  .lg-foot{display:flex;justify-content:center;gap:18px;margin-top:6px}
+  .lg-foot button{font-size:12px;color:#8996a3;padding:8px 4px}
+
+
+  /* ---- notificaciones (banner superior) ---- */
+  #notifs{position:fixed;top:calc(var(--stamp-h) + 6px);left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:120;padding:0 10px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .nt{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:14px;padding:12px;box-shadow:0 8px 26px rgba(11,58,99,.28);color:var(--ink);font-size:14px;font-weight:600;line-height:1.4;white-space:pre-wrap;word-break:break-word;animation:ntin .45s cubic-bezier(.2,.9,.3,1.25) both}
+  .nt.out{animation:ntout .28s ease-in forwards}
+  .nt .ni{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:#D93025;margin-top:1px}
+  .nt.info .ni{background:var(--sky-dd)}
+  .nt .nt-t{flex:1;min-width:0}
+  .nt .nx{flex:none;color:#7a8a99;padding:2px;margin:-2px -2px 0 0;border-radius:50%}
+  .nt .nx:active{background:var(--blue-100)}
+  @keyframes ntin{from{transform:translateY(-130%) scale(.96);opacity:0}to{transform:none;opacity:1}}
+  @keyframes ntout{to{transform:translateY(-130%);opacity:0}}
+  .bd{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#D93025;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;animation:pop .35s ease-out}
+  .bd[hidden]{display:none}
+  #bellBtn,#miniBell{position:relative}
+  /* ---- cabecera compacta al hacer scroll ---- */
+  #mini{position:fixed;top:var(--stamp-h);left:50%;width:100%;max-width:430px;z-index:25;background:var(--sky);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:0 0 18px 18px;box-shadow:0 4px 14px rgba(11,58,99,.22);transform:translate(-50%,-110%);transition:transform .38s cubic-bezier(.2,.8,.2,1);font-weight:800;pointer-events:none}
+  #mini.show{transform:translate(-50%,0);pointer-events:auto}
+  #mini .sp{flex:1}
+  #mini button{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+  /* ---- secciones del inicio ---- */
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  .viaja{margin:18px 16px 0;background:#fff;border-radius:20px;padding:16px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 10px rgba(11,58,99,.08)}
+  .viaja h3{font-weight:800;color:var(--navy);font-size:17px}.viaja p{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .viaja .vi{flex:none;width:76px;height:76px;border-radius:38px;background:var(--blue-100);color:var(--sky-dd);display:flex;align-items:center;justify-content:center;animation:float 3.2s ease-in-out infinite}
+  .chipo{margin-top:10px;background:var(--orange-d);color:#fff;font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px}
+  .promos{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 12px;scrollbar-width:none}
+  .promos::-webkit-scrollbar{display:none}
+  .promo{flex:none;width:158px;height:218px;border-radius:18px;overflow:hidden;scroll-snap-align:start;position:relative;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;gap:6px;transition:transform .2s;text-align:left}
+  .promo:active{transform:scale(.96)}
+  .promo .pi{position:absolute;top:18px;left:50%;transform:translateX(-50%);opacity:.9;animation:float 3.6s ease-in-out infinite}
+  .promo .lb{font-weight:800;font-size:17px;line-height:1.1;padding:8px 10px;border-radius:12px}
+  .promo .pl{background:#fff;color:#44586a;font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px}
+  .p1{background:linear-gradient(160deg,#2D9CDB,#8AD0F2)}.p1 .lb{background:var(--orange-d)}
+  .p2{background:linear-gradient(160deg,#2b2417,#E8A33C)}.p2 .lb{background:var(--sky-d)}
+  .p3{background:linear-gradient(160deg,#0B3A63,#38A6DF)}.p3 .lb{background:var(--orange-d)}
+  .rowc{margin:8px 16px 0;background:#fff;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 10px rgba(11,58,99,.06)}
+  .rowc .bi{flex:none;width:44px;height:44px;border-radius:12px;background:#FFF0E3;color:var(--orange-d);display:flex;align-items:center;justify-content:center}
+  .rowc b{display:block;color:var(--navy);font-weight:800}.rowc span.t{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .rowc .bk{flex:none;width:64px;height:48px;border-radius:10px;background:var(--sky-d);color:#fff;font-size:9px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;letter-spacing:.04em}
+  /* ---- actividad ---- */
+  .actbar{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:12px 16px 0;color:var(--orange-d)}
+  .actbar button{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--orange-d)}
+  .achips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px 0;animation:fadein .3s both}
+  .achips[hidden]{display:none}
+  .ai{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:14px 16px;border-bottom:1px solid #E1EAFB;animation:rise .45s cubic-bezier(.2,.8,.2,1) both;transition:background .15s}
+  .ai:active{background:var(--blue-100)}
+  .ai .tx{flex:1;min-width:0}.ai p{font-size:14px;color:#44586a;margin:3px 0;word-break:break-word}.ai p:first-child{font-weight:700;color:var(--navy)}
+  .ai svg{color:var(--orange-d);flex:none;transform:rotate(180deg)}
+  .st{display:inline-block;padding:2px 10px;border-radius:8px;font-size:12.5px;font-weight:700;background:#CDE7C9;color:#2E6B26}
+  /* ---- animaciones ---- */
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes slideup{from{opacity:0;transform:translateX(-50%) translateY(28px)}to{opacity:1;transform:translateX(-50%)}}
+  @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+  @keyframes lgin{from{opacity:0;transform:translateX(-50%) translateY(16px)}to{opacity:1;transform:translateX(-50%)}}
+  @keyframes navpop{0%{transform:scale(.7)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .layer:not([hidden]){animation:slideup .34s cubic-bezier(.2,.8,.2,1)}
+  .lbody>*{animation:fadein .4s both}
+  #login:not([hidden]){animation:lgin .5s cubic-bezier(.2,.8,.2,1)}
+  #login.out{opacity:0;transform:translateX(-50%) translateY(-14px);transition:opacity .35s,transform .35s}
+  .lg-card>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+  .lg-card>*:nth-child(2){animation-delay:.08s}.lg-card>*:nth-child(3){animation-delay:.14s}.lg-card>*:nth-child(4){animation-delay:.2s}.lg-card>*:nth-child(5){animation-delay:.26s}
+  .lg-av{animation:pop .5s .1s both}
+  .grid4 .tile{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .15s}
+  .grid4 .tile:nth-child(1){animation-delay:0.05s}.grid4 .tile:nth-child(2){animation-delay:0.10s}.grid4 .tile:nth-child(3){animation-delay:0.15s}.grid4 .tile:nth-child(4){animation-delay:0.20s}.grid4 .tile:nth-child(5){animation-delay:0.25s}.grid4 .tile:nth-child(6){animation-delay:0.30s}.grid4 .tile:nth-child(7){animation-delay:0.35s}.grid4 .tile:nth-child(8){animation-delay:0.40s}
+  .tile:active,.btn:active,.opt:active,.chipo:active{transform:scale(.95)}
+  .btn,.opt,.chipo{transition:transform .15s,background .15s}
+  .acct{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+  .acct:nth-child(2){animation-delay:.08s}
+  #viewW:not([hidden]),#viewB:not([hidden]){animation:fadein .4s both}
+  .nav .bar>button.on svg{animation:navpop .45s}
+  .nav .bar>button.on::after{animation:grow .3s ease-out;transform-origin:center}
+  #shareSheet .shbox{animation:sheetup .32s cubic-bezier(.2,.8,.2,1)}
+  #shareSheet .shbg{animation:fadein .25s}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
+
+</style>
+</head>
+<body>
+
+<div id="stamp" role="note">SIMULADOR EDUCATIVO: dinero y datos ficticios, no es una app real</div>
+
+<main id="app">
+  <header class="top">
+    <div class="topbar">
+      <button id="menuBtn" aria-label="Menú"></button>
+      <div class="logo">Nueva BNA<i>+</i></div>
+      <button id="bellBtn" aria-label="Notificaciones"></button>
+    </div>
+    <div class="hello">
+      <span class="who"><span id="icUser"></span>Hola, <span id="helloName">Alumno</span></span>
+      <span><button id="refreshBtn" aria-label="Actualizar saldos"></button><button id="eye" aria-label="Mostrar u ocultar saldo"></button></span>
+    </div>
+    <div class="seg" role="tablist" aria-label="Secciones">
+      <button id="tabW" class="on" role="tab" aria-selected="true">Tu billetera</button>
+      <button id="tabB" role="tab" aria-selected="false">Tu banco</button>
+    </div>
+  </header>
+
+  <div id="tabLoad" class="loadwrap" hidden><div class="spin" role="status" aria-label="Cargando"></div></div>
+  <div id="viewW">
+    <section aria-label="Tus cuentas">
+      <div id="acctScroll" class="accts"></div>
+      <div id="dots" class="dots" role="tablist" aria-label="Elegir cuenta"></div>
+    </section>
+
+    <section id="tilesW" class="grid4" aria-label="Accesos rápidos"></section>
+
+    <div id="debtBox"></div>
+
+    <div id="homeMore"></div>
+
+    <h2 id="histTitle" class="sec-title rv">Últimos movimientos</h2>
+    <div id="history" aria-live="polite"></div>
+  </div>
+
+  <div id="viewB" hidden>
+    <section id="tilesB" class="grid4" aria-label="Servicios del banco"></section>
+    <h2 class="sec-title">Tus tarjetas</h2>
+    <div class="pcards">
+      <div class="pcard a"><div class="chip2"></div><span class="tag">Turismo</span><span class="num">**** 3229</span><span class="sim">SIMULADA</span></div>
+      <div class="pcard b"><div class="chip2"></div><span class="tag">Débito</span><span class="num">**** 6003</span><span class="sim">SIMULADA</span></div>
+    </div>
+    <div class="benef">
+      <div class="l" id="trophy"></div>
+      <div class="r">
+        <h3>Programa de Beneficios</h3>
+        <p>Canjeá tus puntos por los mejores beneficios y jugá para sumar más.</p>
+        <button id="benBtn">Jugá, sumá puntos y canjeá</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="px-5 mt-6 text-center">
+    <button id="reset" class="text-sm font-bold" style="color:var(--blue-700);text-decoration:underline">Reiniciar simulación</button>
+    <p class="hint">Todo se guarda solo en este navegador. No hay conexión con ningún banco.</p>
+    <button id="secret" type="button" tabindex="-1" aria-hidden="true" style="display:block;width:100%;height:64px;opacity:0;margin-top:8px"></button>
+  </div>
+</main>
+
+<nav class="nav" aria-label="Navegación principal">
+  <div class="bar">
+    <button id="nHome" class="on"><span id="nIcHome"></span>Inicio</button>
+    <button id="nCards"><span id="nIcCards"></span>Tarjetas</button>
+    <button id="nQr" class="qr" aria-label="Pagar con QR"></button>
+    <button id="nAct"><span id="nIcAct"></span>Actividad</button>
+    <button id="nMore"><span id="nIcMore"></span>Más</button>
+  </div>
+</nav>
+
+<section id="sheet" class="layer" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <header class="lhead" id="sheetHead">
+    <button id="sheetBack" aria-label="Volver"></button>
+    <h1 id="sheetTitle"></h1>
+    <button id="sheetKebab" aria-label="Más opciones" style="margin-left:auto" hidden></button>
+  </header>
+  <div id="sheetBody" class="lbody"></div>
+</section>
+
+<section id="receipt" class="layer" hidden role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+  <header class="lhead">
+    <button id="receiptBack" aria-label="Cerrar comprobante"></button>
+    <h1 id="receiptTitle">Comprobante</h1>
+  </header>
+  <div id="receiptBody" class="lbody"></div>
+</section>
+
+<section id="login" aria-label="Inicio de sesión" hidden>
+  <div class="lg-top"><div class="lg-logo">Nueva BNA<i>+</i></div></div>
+  <form id="lgForm" class="lg-card" novalidate>
+    <div class="lg-who"><img id="lgAv" class="lg-av" alt="Foto de perfil: una ranita"><p id="lgHi">¡Hola!</p></div>
+    <div class="lg-field">
+      <label for="lgPw">Contraseña</label>
+      <div class="lg-inp">
+        <input id="lgPw" type="password" name="sim-pass" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ingresá tu contraseña">
+        <button type="button" id="lgEye" aria-label="Mostrar contraseña"></button>
+      </div>
+      <p id="lgErr" class="err" role="alert"></p>
+    </div>
+    <button id="lgGo" class="btn btn-orange" type="submit" disabled style="margin-top:8px">Continuar</button>
+    <button type="button" id="lgForgot" class="lg-link">Recuperar usuario y contraseña</button>
+    <div class="lg-bottom">
+      <button type="button" id="lgToken"><span id="lgIcLock"></span>Token virtual</button>
+      <button type="button" id="lgBiz"><span id="lgIcBiz"></span>Nueva BNA+ Empresas</button>
+    </div>
+    <div class="lg-foot"><button type="button" id="lgContact">Contáctenos</button><button type="button" id="lgTerms">Términos y Condiciones</button></div>
+  </form>
+</section>
+
+<div id="notifs" aria-live="assertive"></div>
+<div id="mini" aria-hidden="true"><span id="miniAv"></span><b id="miniName"></b><span class="sp"></span><button id="miniBell" aria-label="Notificaciones"></button><button id="miniEye" aria-label="Mostrar u ocultar saldo"></button></div>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Utilidades ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ICONS = {
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  out:'<path d="M7 17L17 7M8 7h9v9"/>',
+  down:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+  card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+  bank:'<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',
+  qr:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2M14 19v1M19 14v1"/>',
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
+  history:'<path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 8v5l3 2"/>',
+  cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+  chart:'<path d="M3 17l5-5 4 4 8-9M15 7h5v5"/>',
+  bus:'<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M7 20v-3M17 20v-3"/>',
+  swap:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  trophy:'<path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 14v4M8 21h8"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+  refresh:'<path d="M20 11a8 8 0 00-14-4M4 4v4h4M4 13a8 8 0 0014 4M20 20v-4h-4"/>',
+  kebab:'<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  logout:'<path d="M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4M10 17l5-5-5-5M15 12H4"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  userplus:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0114 0M18 6v6M15 9h6"/>',
+  eyeoff:'<path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0112 5c6 0 10 7 10 7a17 17 0 01-3.2 3.9M6.6 6.7A17 17 0 002 12s4 7 10 7a9.7 9.7 0 004.1-.9"/>'
+};
+Object.assign(ICONS,{file:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>'});
+const icon = (n, size=22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+
+const nf = new Intl.NumberFormat('es-AR', {style:'currency', currency:'ARS', minimumFractionDigits:2, maximumFractionDigits:2});
+const money = c => nf.format(c/100);           // todo se guarda en centavos (enteros)
+const MAX = 5000000000;                         // tope de $50.000.000 por operación
+
+function parseMoney(s){
+  s = String(s).trim().replace(/[$\s]/g,'');
+  if(!s) return NaN;
+  if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,'');
+  if(!/^\d+(\.\d{1,2})?$/.test(s)) return NaN;
+  return Math.round(parseFloat(s)*100);
+}
+const fmtDate = d => d.toLocaleDateString('es-AR', {day:'2-digit', month:'long', year:'numeric'});
+const fmtTime = d => d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false}) + ' hs';
+const fmtShort = d => d.toLocaleString('es-AR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hour12:false});
+const fmtNum = d => d.toLocaleDateString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric'}) + ' ' + d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
+const op8 = () => String(Math.floor(1e7 + Math.random()*9e7));
+const hex32 = () => Array.from({length:32}, () => Math.floor(Math.random()*16).toString(16)).join('');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const opNumber = () => String(Math.floor(1e9 + Math.random()*9e9));
+
+/* ---------- Estado y almacenamiento local ---------- */
+const LS_KEY = 'nueva-bna-plus-simulador-v1';
+const ACCS = [
+  {id:'a1', label:'CA $ ···· 4798', num:'90000000004798', alias:'alumno.nueva.bna',  cvu:'0000003100000000000001'},
+  {id:'a2', label:'CA $ ···· 5521', num:'90000000005521', alias:'alumno.ahorro.bna', cvu:'0000003100000000000002'}
+];
+const ACCS_DEF = JSON.parse(JSON.stringify(ACCS));
+const fresh = () => ({accounts:[{id:'a1', balance:3070000}, {id:'a2', balance:428000}], debt:null, moves:[]});  // $30.700,00 y $4.280,00
+let state = load();
+let hidden = false;
+let activeId = 'a1';
+const accInfo  = id => ACCS.find(a => a.id === id) || ACCS[0];
+const accState = id => state.accounts.find(a => a.id === id) || state.accounts[0];
+const cur       = () => accState(activeId);
+const curInfo   = () => accInfo(activeId);
+const otherInfo = () => ACCS.find(a => a.id !== activeId);
+
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && Array.isArray(s.moves)){
+        if(Array.isArray(s.accounts) && s.accounts.length === 2) return s;
+        if(typeof s.balance === 'number'){            // migra el guardado de una sola cuenta
+          const f = fresh();
+          f.accounts[0].balance = s.balance;
+          f.debt = s.debt ? Object.assign({acc:'a1'}, s.debt) : null;
+          f.moves = s.moves.map(m => Object.assign({acc:'a1'}, m));
+          return f;
+        }
+      }
+    }
+  }catch(e){}
+  return fresh();
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+function addMove(m){
+  const mv = Object.assign({id:uid(), op:opNumber(), ts:Date.now(), acc:activeId}, m);
+  accState(mv.acc).balance += mv.amount;
+  state.moves.unshift(mv);
+  save(); renderHome();
+  return mv;
+}
+
+/* ---------- Datos ficticios ---------- */
+const NAMES = ['Camila Rodríguez','Mateo Fernández','Lucía Benítez','Tomás Acosta','Valentina Sosa','Joaquín Medina','Martina Ledesma','Bruno Cabrera'];
+function fakeName(ref){
+  if(/kiosco/.test(ref)) return 'Kiosco Escolar';
+  if(/cooperadora/.test(ref)) return 'Cooperadora Escolar';
+  let h = 0; for(const c of ref) h = (h*31 + c.charCodeAt(0)) >>> 0;
+  return NAMES[h % NAMES.length];
+}
+let BANK_ME = 'NUEVA BNA+ (SIMULADO)';
+function cuitFrom(prefix, body){
+  const d = (prefix + body).split('').map(Number), w = [5,4,3,2,7,6,5,4,3,2];
+  let v = 11 - (d.reduce((a,x,i) => a + x*w[i], 0) % 11);
+  if(v === 11) v = 0; if(v === 10) v = 9;
+  return `${prefix}-${body}-${v}`;
+}
+const SENDER = {name:'Alumno Simulado', cuit:cuitFrom('20','45678901')};
+const DIRECTORY = [
+  {name:'Alejandro Cuevas',      bank:'MERCADO PAGO', alias:'alejandro.simulacion', cuit:cuitFrom('20','41827365'), cbu:'0000003100029184736502', contact:false},
+  {name:'ORTEGA, VALERIA',       bank:'BANCO PROVINCIAL SIMULADO S.A.', alias:'valeria.ortega.sim', cuit:cuitFrom('27','30112233'), cbu:'0990007000123456789012'},
+  {name:'Tomás Villalba',        bank:'MERCADO PAGO', alias:'tomas.villalba.mp',    cuit:cuitFrom('20','44556677'), cbu:'0000003100051234987601'},
+  {name:'KIOSCO ESCOLAR S.R.L.', bank:'MERCADO PAGO', alias:'kiosco.escuela.mp',    cuit:cuitFrom('30','71234567'), cbu:'0000003100077654321098'},
+  {name:'Camila Benítez',        bank:'N/A',          alias:'camila.benitez.sim',   cuit:cuitFrom('27','42998877'), cbu:'0001790000123987654321'},
+  {name:'LEDESMA, MARTÍN',       bank:'BANCO PROVINCIAL SIMULADO S.A.', alias:'martin.ledesma.sim', cuit:cuitFrom('20','39887766'), cbu:'0990007000987654321098'},
+  {name:'Cooperadora Escolar',   bank:'MERCADO PAGO', alias:'cooperadora.escuela',  cuit:cuitFrom('30','70998877'), cbu:'0000003100033221144009'}
+];
+const DEF_PROFILE = () => ({name:'Alumno Simulado', cuit:cuitFrom('20','45678901'), bank:'NUEVA BNA+ (SIMULADO)',
+  accs:Object.fromEntries(ACCS_DEF.map(a => [a.id, {label:a.label, num:a.num, alias:a.alias, cvu:a.cvu}]))});
+const defContacts = () => DIRECTORY.map((c,i) => Object.assign({id:'d'+i, phone:'', email:'', context:''}, c));
+function applyProfile(){
+  const p = state.profile;
+  SENDER.name = p.name; SENDER.cuit = p.cuit; BANK_ME = p.bank;
+  ACCS.forEach(a => Object.assign(a, p.accs[a.id]));
+}
+if(!Array.isArray(state.contacts)) state.contacts = defContacts();
+if(!state.profile) state.profile = DEF_PROFILE();
+applyProfile();
+function resolveDest(ref){
+  const isCvu = /^\d{22}$/.test(ref);
+  const f = state.contacts.find(c => c.alias === ref || c.cbu === ref);
+  if(!f) return null;     // alias o CBU/CVU que no está agendado
+  return {name:f.name, bank:f.bank, cuit:f.cuit, cbu:f.cbu, alias:f.alias, ref, type:isCvu ? 'CBU/CVU' : 'Alias'};
+}
+function parseDest(v, originId){
+  v = v.trim().toLowerCase().replace(/\s+/g,'');
+  const isCvu = /^\d{22}$/.test(v), isAlias = /^[a-z0-9._-]{6,20}$/.test(v);
+  if(!isCvu && !isAlias) return {error:'Ingresá un alias válido (6 a 20 caracteres) o un CBU/CVU de 22 números.'};
+  const me = accInfo(originId), ot = ACCS.find(a => a.id !== originId);
+  if(v === me.alias || v === me.cvu) return {error:'Elegiste la misma cuenta de la que sale el dinero.'};
+  if(v === ot.alias || v === ot.cvu){
+    return {to:{name:'Mi cuenta ' + ot.label, bank:BANK_ME, cuit:SENDER.cuit, cbu:ot.cvu, alias:ot.alias, ref:v, type:isCvu ? 'CBU/CVU' : 'Alias', own:ot.id}};
+  }
+  const to = resolveDest(v);
+  return to ? {to} : {unknown:true};
+}
+
+/* ---------- Pantalla principal ---------- */
+const KIND_ICON = {transfer_out:'out', transfer_in:'down', payment:'card', loan:'bank', loan_payment:'bank'};
+
+function renderHome(){
+  $('#helloName').textContent = (state.profile.name || 'Alumno').split(/[\s,]+/)[0];
+  ACCS.forEach(a => {
+    const el = document.querySelector(`[data-bal="${a.id}"]`);
+    if(el) el.textContent = hidden ? '$ ••••••' : money(accState(a.id).balance);
+  });
+  document.querySelectorAll('#dots button').forEach((b,i) => {
+    const on = ACCS[i].id === activeId;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+  });
+  $('#eye').innerHTML = icon(hidden ? 'eyeoff' : 'eye', 22);
+
+  const d = (state.debt && (state.debt.acc || 'a1') === activeId) ? state.debt : null;
+  $('#debtBox').innerHTML = d ? `
+    <div class="debt">
+      <div class="flex-1">
+        <p class="font-extrabold" style="color:var(--navy)">Préstamo activo</p>
+        <p class="hint" style="margin-top:2px">Quedan ${d.n - d.paid} de ${d.n} cuotas de ${money(d.cuota)}. Por devolver: ${money((d.n - d.paid) * d.cuota)}</p>
+      </div>
+      <button id="payCuota" class="btn-sm">Pagar cuota</button>
+    </div>` : '';
+  const pc = $('#payCuota'); if(pc) pc.onclick = startLoanPayment;
+
+  const h = $('#history');
+  const list = state.moves.filter(m => (m.acc || 'a1') === activeId);
+  if(!list.length){
+    h.innerHTML = '<div class="empty">Todavía no hay movimientos. Probá ingresar dinero, transferir o pagar, y van a aparecer acá.</div>';
+    return;
+  }
+  h.innerHTML = list.slice(0,5).map(m => `
+    <button class="mv" data-id="${esc(m.id)}">
+      <span class="ic">${icon(KIND_ICON[m.kind] || 'card', 20)}</span>
+      <span class="tt"><p>${esc(m.title)}</p><p>${esc(fmtShort(new Date(m.ts)))}</p></span>
+      <span class="am ${m.amount > 0 ? 'pos' : 'neg'}">${m.amount > 0 ? '+' : '-'}${esc(money(Math.abs(m.amount)))}</span>
+    </button>`).join('');
+}
+
+/* ---------- Capas ---------- */
+const sheet = $('#sheet'), sheetBody = $('#sheetBody'), receipt = $('#receipt');
+let sheetRev = 0, sheetBackFn = null;
+function setSheet(title, html, focusInput=true, opts={}){
+  sheetRev++; sheetBackFn = opts.back || null;
+  $('#sheetTitle').textContent = title;
+  $('#sheetHead').hidden = opts.head === false;
+  $('#sheetKebab').hidden = !opts.kebab;
+  sheetBody.innerHTML = html;
+  sheet.hidden = false;
+  sheetBody.scrollTop = 0;
+  if(focusInput) setTimeout(() => { const i = sheetBody.querySelector('input'); if(i) i.focus(); }, 60);
+  return sheetRev;
+}
+function closeSheet(){ sheetRev++; sheet.hidden = true; sheetBody.innerHTML = ''; $('#sheetHead').hidden = false; }
+function closeReceipt(){ lastRc = null; rcRev++; receipt.hidden = true; $('#receiptBody').innerHTML = ''; }
+
+let tt;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 3400);
+}
+const amountField = (id, val='') => `
+  <div>
+    <label class="lbl" for="${id}">Monto</label>
+    <div class="amt"><span>$</span><input id="${id}" class="amt-inp" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(val)}"></div>
+  </div>`;
+const setErr = msg => { const e = $('#err'); if(e) e.textContent = msg; };
+
+/* ---------- Comprobante ---------- */
+function rowsFor(m){
+  const dt = new Date(m.ts);
+  const r = [['Fecha', fmtDate(dt)], ['Hora', fmtTime(dt)], ['N° de operación', m.op], ['Cuenta', accInfo(m.acc).label]];
+  switch(m.kind){
+    case 'transfer_out':
+      r.push(['Tipo','Transferencia enviada'], ['Destinatario', m.name], [m.refType || 'Alias o CVU', m.ref]);
+      if(m.concept) r.push(['Concepto', m.concept]);
+      break;
+    case 'transfer_in':
+      r.push(['Tipo','Transferencia recibida'], ['Remitente', m.name], ['Acreditado en', accInfo(m.acc).alias]);
+      break;
+    case 'payment':
+      r.push(['Tipo','Pago'], ['Comercio o servicio', m.name]);
+      break;
+    case 'loan':
+      r.push(['Tipo','Préstamo acreditado'], ['Cuotas', `${m.meta.n} de ${money(m.meta.cuota)}`],
+             ['Total a devolver', money(m.meta.total)], ['Tasa mensual (ficticia)', '9%']);
+      break;
+    case 'loan_payment':
+      r.push(['Tipo','Pago de cuota de préstamo'], ['Cuota', `${m.meta.k} de ${m.meta.n}`]);
+      break;
+  }
+  r.push(['Estado','Aprobada (simulada)']);
+  return r;
+}
+function showReceipt(id){
+  lastRc = id;
+  const m = state.moves.find(x => x.id === id);
+  if(!m) return;
+  if(m.kind === 'transfer_out' && m.to) return showTransferReceipt(m);
+  $('#receiptTitle').textContent = 'Comprobante';
+  $('#receiptBody').innerHTML = `
+    <div class="ticket">
+      <div class="wm" aria-hidden="true">SIMULACIÓN</div>
+      <div class="text-center" style="position:relative">
+        <div class="okc" style="width:56px;height:56px;animation:none">${icon('check', 28)}</div>
+        <p class="hint" style="margin-top:10px">${m.amount > 0 ? 'Recibiste' : 'Pagaste'}</p>
+        <p class="big">${esc(money(Math.abs(m.amount)))}</p>
+      </div>
+      <dl style="position:relative;margin-top:10px">
+        ${rowsFor(m).map(([k,v]) => `<div class="row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
+      </dl>
+      <p class="fine" style="position:relative">Comprobante ficticio con fines educativos. No tiene validez legal ni bancaria.</p>
+    </div>
+    <div class="px-4"><button id="rClose" class="btn btn-ghost">Cerrar</button></div>`;
+  $('#rClose').onclick = closeReceipt;
+  receipt.hidden = false;
+  $('#receiptBody').scrollTop = 0;
+}
+
+/* ---------- Componentes de flujo ---------- */
+function showConfirm(o){ go(o.title, () => drawConfirm(o)); }
+function drawConfirm({title, lead, rows, amount, after, cta, onEdit, onOk}){
+  setSheet(title, `
+    <div class="p-5 space-y-5">
+      <div class="text-center">
+        <p class="hint">${esc(lead)}</p>
+        <p class="big">${esc(money(amount))}</p>
+      </div>
+      <dl class="card">${rows.map(([k,v]) => `<div class="row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <p class="hint text-center">Saldo después de la operación: <b>${esc(money(after !== undefined ? after : cur().balance - amount))}</b></p>
+      <button id="ok" class="btn btn-primary">${esc(cta)}</button>
+      <button id="edit" class="btn btn-ghost">Editar</button>
+    </div>`, false);
+  $('#ok').onclick = () => { $('#ok').disabled = true; go(title, onOk, {ms:LOAD_MS + 400, head:false}); };
+  $('#edit').onclick = onEdit;
+}
+function showSuccess(title, mv, sub){
+  setSheet('Listo', `
+    <div class="p-6 text-center space-y-4">
+      <div class="okc">${icon('check', 40)}</div>
+      <h2 class="text-xl font-extrabold" style="color:var(--navy)">${esc(title)}</h2>
+      <p class="big">${esc(money(Math.abs(mv.amount)))}</p>
+      <p class="hint">${esc(sub)}</p>
+      <div class="space-y-3 pt-2">
+        <button id="vr" class="btn btn-primary">Ver comprobante</button>
+        <button id="vh" class="btn btn-ghost">Volver al inicio</button>
+      </div>
+    </div>`, false);
+  $('#vr').onclick = () => showReceipt(mv.id);
+  $('#vh').onclick = closeSheet;
+}
+
+/* ---------- Transferir (flujo como la app de referencia) ---------- */
+const SPINNER = '<div class="loadwrap"><div class="spin" role="status" aria-label="Cargando"></div></div>';
+const LOAD_MS = 1200;   // duración de cada pantalla de carga (ms): cambiala si la querés más larga o corta
+function go(title, fn, opts={}){
+  const rev = setSheet(title, SPINNER, false, opts);
+  setTimeout(() => { if(rev === sheetRev) fn(); }, opts.ms || LOAD_MS);
+}
+const backToList = () => go('Transferencias', () => showTransfers('t'), {kebab:true});
+const openNew = v => go('Transferencias', () => showNewTransfer(v), {kebab:true, back:backToList});
+const MOTIVOS = ['Varios','Alquiler','Cuota','Compras','Haberes','Honorarios','Gastos','Préstamo'];
+const initials = n => (n.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || ['?']).slice(0,2).map(w => w[0].toUpperCase()).join('');
+
+function openTransfers(){ go('Transferencias', () => showTransfers('t'), {kebab:true}); }
+
+function showTransfers(tab='t'){
+  setSheet('Transferencias', `
+    <button id="newTr" class="newtr">${icon('out', 26)}<span>A un CBU/CVU o Alias</span></button>
+    <div class="tabs2" role="tablist">
+      <button id="tT" role="tab" class="${tab === 't' ? 'on' : ''}">Cuentas de terceros</button>
+      <button id="tP" role="tab" class="${tab === 'p' ? 'on' : ''}">Cuentas propias</button>
+    </div>
+    ${tab === 't' ? `<div style="background:#fff;padding:16px 16px 4px">
+      <label class="reflbl" for="q">Referencia</label>
+      <div class="searchf">${icon('search', 18)}<input id="q" autocomplete="off" placeholder="Busca a quién transferir"></div>
+    </div>` : ''}
+    <div id="clist" style="background:#fff;flex:1 0 auto"></div>`, false, {kebab:true});
+
+  const ot = ACCS.find(a => a.id !== activeId);
+  const items = () => {
+    if(tab === 'p') return [{name:'Mi cuenta ' + ot.label, bank:BANK_ME, cbu:ot.cvu, ref:ot.alias}];
+    const q = ($('#q').value || '').trim().toLowerCase();
+    return state.contacts.filter(c => c.contact !== false &&
+      (c.name + ' ' + c.bank + ' ' + c.alias + ' ' + c.cbu).toLowerCase().includes(q)).map(c => ({name:c.name, bank:c.bank, cbu:c.cbu, ref:c.alias || c.cbu}));
+  };
+  const draw = () => {
+    const list = items();
+    $('#clist').innerHTML = list.length ? list.map(c => `
+      <div class="ct" role="button" tabindex="0" data-ref="${esc(c.ref)}">
+        <span class="av">${esc(initials(c.name))}</span>
+        <span class="tx"><p class="nm">${esc(c.name)}</p><p class="sm">${esc(c.bank)}</p><p class="sm">CBU/CVU:<br>${esc(c.cbu)}</p></span>
+        <button class="kebab" aria-label="Opciones del contacto">${icon('kebab', 20)}</button>
+      </div>`).join('') : '<p class="hint" style="padding:20px;text-align:center">No encontramos ese contacto. Usá "A un CBU/CVU o Alias".</p>';
+  };
+  draw();
+  if(tab === 't') $('#q').oninput = draw;
+  $('#clist').onclick = e => {
+    const el = e.target.closest('.ct'); if(!el) return;
+    if(e.target.closest('.kebab')) return toast(NA);
+    openNew({dest:el.dataset.ref});
+  };
+  $('#clist').onkeydown = e => { if(e.key === 'Enter'){ const el = e.target.closest('.ct'); if(el) openNew({dest:el.dataset.ref}); } };
+  $('#newTr').onclick = () => openNew();
+  $('#tT').onclick = () => { if(tab !== 't') go('Transferencias', () => showTransfers('t'), {kebab:true}); };
+  $('#tP').onclick = () => { if(tab !== 'p') go('Transferencias', () => showTransfers('p'), {kebab:true}); };
+}
+
+function showNewTransfer(v={}){
+  const origin = v.origin || activeId;
+  setSheet('Transferencias', `
+    <form id="f" class="stack" novalidate>
+      <div class="amtcard">
+        <label for="amt">Ingresá el monto *</label>
+        <div class="line"><span>$</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(v.amt || '')}"></div>
+      </div>
+      <div>
+        <label class="lbl" for="orig">Cuenta de origen *</label>
+        <select id="orig" class="inp">
+          ${ACCS.map(a => `<option value="${a.id}" ${a.id === origin ? 'selected' : ''}>${esc(a.label)}, ${esc(money(accState(a.id).balance))}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label class="lbl" for="dest">Cuenta destino *</label>
+        <input id="dest" class="inp" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="Alias, CBU o CVU" value="${esc(v.dest || '')}">
+      </div>
+      <label class="tgl"><input id="prog" type="checkbox" role="switch"> Programar</label>
+      <p id="err" class="err" role="alert"></p>
+      <button id="go" class="btn btn-orange" type="submit" disabled>Continuar</button>
+    </form>`, true, {back:backToList, kebab:true});
+
+  const upd = () => { $('#go').disabled = !($('#amt').value.trim() && $('#dest').value.trim()); };
+  $('#amt').oninput = upd; $('#dest').oninput = upd; upd();
+  $('#prog').onchange = e => { if(e.target.checked){ e.target.checked = false; toast('Programar transferencias no está disponible en la simulación.'); } };
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const vals = {amt:$('#amt').value, dest:$('#dest').value, origin:$('#orig').value};
+    const a = parseMoney(vals.amt);
+    if(isNaN(a) || a <= 0) return setErr('Ingresá un monto mayor a $0,00.');
+    if(a > MAX) return setErr('El monto supera el límite de la simulación ($50.000.000,00).');
+    const d = parseDest(vals.dest, vals.origin);
+    if(d.error) return setErr(d.error);
+    if(d.unknown){   // alias que no fue agendado: la app falla como lo haría una real
+      const rv = setSheet('Transferencias', SPINNER, false, {kebab:true, back:() => showNewTransfer(vals)});
+      setTimeout(() => { if(rv === sheetRev) showTransferError(vals); }, LOAD_MS);
+      return;
+    }
+    const bal = accState(vals.origin).balance;
+    if(a > bal) return setErr(`Saldo insuficiente en ${accInfo(vals.origin).label}. Disponible: ${money(bal)}.`);
+    const rev = setSheet('Transferencias', SPINNER, false, {kebab:true, back:() => showNewTransfer(vals)});
+    setTimeout(() => { if(rev === sheetRev) showTransferConfirm({a, origin:vals.origin, to:d.to, vals}); }, LOAD_MS);
+  };
+}
+
+function showTransferError(vals){
+  setSheet('Transferencias', `
+    <div class="stack" style="text-align:center;padding-top:48px">
+      <div class="errring">${icon('alert', 34)}</div>
+      <h2 style="font-size:18px;font-weight:800;color:var(--navy)">Algo salió mal. Por favor, intente más tarde</h2>
+      <button id="errOk" class="btn btn-orange" style="margin-top:28px">Aceptar</button>
+    </div>`, false, {kebab:true, back:() => showNewTransfer(vals)});
+  $('#errOk').onclick = () => showNewTransfer(vals);
+}
+
+function showTransferConfirm(d){
+  const t = d.to;
+  setSheet('Transferencias', `
+    <div class="stack" style="padding-bottom:8px">
+      <div style="text-align:center"><p class="hint" style="margin:0">Vas a transferir</p><p class="big">${esc(money(d.a))}</p></div>
+      <div style="text-align:center"><p class="hint" style="margin:0">Cuenta de origen</p><p style="font-weight:800">${esc(accInfo(d.origin).label)}</p></div>
+      <div class="card" style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px">
+        <span class="av">${esc(initials(t.name))}</span>
+        <span style="min-width:0">
+          <p style="font-weight:800">${esc(t.name)}</p>
+          <p class="hint" style="margin:2px 0 0">${esc(t.bank)}</p>
+          <p class="hint" style="margin:2px 0 0">CUIT: ${esc(t.cuit)}</p>
+          <p class="hint" style="margin:2px 0 0;word-break:break-all">CBU/CVU: ${esc(t.cbu)}</p>
+        </span>
+      </div>
+      <div><label class="lbl" for="motivo">Motivo de la transferencia *</label>
+        <select id="motivo" class="inp">${MOTIVOS.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
+      <div><label class="lbl" for="refin">Referencia de la transferencia</label>
+        <input id="refin" class="inp" maxlength="40" autocomplete="off" placeholder="Ingresá la referencia de la transferencia"></div>
+    </div>
+    <div class="footbar"><button id="ok" class="btn btn-orange">Confirmar</button></div>`, false, {kebab:true, back:() => go('Transferencias', () => showNewTransfer(d.vals), {kebab:true, back:backToList})});
+
+  $('#ok').onclick = () => {
+    const motivo = $('#motivo').value, referencia = $('#refin').value.trim();
+    $('#ok').disabled = true; $('#ok').innerHTML = '<span class="spin sm" aria-label="Procesando"></span>';
+    const rev = sheetRev;
+    setTimeout(() => {
+      if(rev !== sheetRev) return;
+      const rev2 = setSheet('', SPINNER, false, {head:false});
+      setTimeout(() => {
+        if(rev2 !== sheetRev) return;
+        if(d.a > accState(d.origin).balance){ toast('Saldo insuficiente.'); return showNewTransfer(d.vals); }
+        showTransferSuccess(commitTransfer(d, motivo, referencia));
+      }, LOAD_MS + 800);
+    }, 900);
+  };
+}
+
+function commitTransfer(d, motivo, referencia){
+  const op = op8(), t = d.to;
+  const mv = addMove({
+    acc:d.origin, op, kind:'transfer_out', title:'Transferencia a ' + t.name, name:t.name, ref:t.ref, refType:t.type,
+    concept:referencia, amount:-d.a, motivo, referencia, txid:hex32(),
+    to:{name:t.name, bank:t.bank, cuit:t.cuit, cbu:t.cbu},
+    from:{name:SENDER.name, cuit:SENDER.cuit, bank:BANK_ME}
+  });
+  if(t.own){
+    const meName = 'Mi cuenta ' + accInfo(d.origin).label;
+    addMove({acc:t.own, op, kind:'transfer_in', title:'Transferencia de ' + meName, name:meName, amount:d.a});
+  }
+  return mv;
+}
+
+function showTransferSuccess(mv){
+  setSheet('Transferencia exitosa', `
+    <div class="okwrap">
+      <div class="okgreen"><button id="okX" aria-label="Cerrar">${icon('x', 24)}</button></div>
+      <div class="okcard">
+        <div class="okring"><span>${icon('check', 22)}</span></div>
+        <h2 style="font-size:18px;font-weight:700;color:#44586a">Transferencia exitosa</h2>
+        <p class="big" style="margin-top:8px">${esc(money(Math.abs(mv.amount)))}</p>
+        <p class="hint">Para ${esc(mv.to.name)}</p>
+        <p class="hint">${esc(fmtNum(new Date(mv.ts)))}</p>
+      </div>
+      <div class="footbar">
+        <div class="pillbar">
+          <button id="okShare">${icon('share', 18)}Compartir</button>
+          <button id="okComp">${icon('cal', 18)}Comprobante</button>
+        </div>
+        <button id="okHome" class="btn btn-orange">Ir al inicio</button>
+      </div>
+    </div>`, false, {head:false});
+  $('#okX').onclick = closeSheet;
+  $('#okHome').onclick = closeSheet;
+  $('#okShare').onclick = () => openShare(mv);
+  $('#okComp').onclick = () => showReceipt(mv.id);
+}
+
+let rcRev = 0;
+function showTransferReceipt(m){
+  const rev = ++rcRev;
+  $('#receiptTitle').textContent = 'Transferencia Inmediata';
+  $('#receiptBody').innerHTML = SPINNER; receipt.hidden = false;
+  setTimeout(() => { if(rev === rcRev && !receipt.hidden) drawTransferReceipt(m); }, LOAD_MS);
+}
+function drawTransferReceipt(m){
+  lastRc = m.id;
+  const f = (l, v) => `<div class="f"><small>${esc(l)}</small><b>${esc(v)}</b></div>`;
+  $('#receiptTitle').textContent = 'Transferencia Inmediata';
+  $('#receiptBody').innerHTML = `
+    <div class="rc">
+      <div class="wm" aria-hidden="true">SIMULACIÓN</div>
+      <div class="rlogo">Nueva BNA<i>+</i></div>
+      ${f('Operación', 'Transferencia Inmediata')}
+      ${f('Monto', money(Math.abs(m.amount)))}
+      <h3>De:</h3>
+      ${f('Apellido y Nombre', m.from.name)}
+      ${f('CUIT/CUIL', m.from.cuit)}
+      ${f('Cuenta Origen', 'CA $ ' + accInfo(m.acc).num)}
+      ${f('Banco', m.from.bank)}
+      <h3>Para:</h3>
+      ${f('Apellido y Nombre', m.to.name)}
+      ${f('CUIT/CUIL', m.to.cuit)}
+      ${f('CBU/CVU', m.to.cbu)}
+      ${f('Banco', m.to.bank)}
+      ${f('Motivo', m.motivo || 'Varios')}
+      ${m.referencia ? f('Referencia', m.referencia) : ''}
+      <div class="f"><small>Estado</small><span class="chip-ok">Finalizada</span></div>
+      ${f('Número de operación', m.op)}
+      <div class="f"><small>Número de transacción</small><b class="hx">${esc(m.txid || '')}</b></div>
+      ${f('Fecha', fmtNum(new Date(m.ts)))}
+      <p class="fine" style="position:relative">Comprobante ficticio con fines educativos. No tiene validez legal ni bancaria.</p>
+    </div>
+    <div class="footbar">
+      <button id="rShare" class="ghostbtn">${icon('share', 18)}Compartir</button>
+      <button id="rHome" class="btn btn-orange">Ir al inicio</button>
+    </div>`;
+  $('#rShare').onclick = () => openShare(m);
+  $('#rHome').onclick = () => { closeReceipt(); closeSheet(); };
+  receipt.hidden = false;
+  $('#receiptBody').scrollTop = 0;
+}
+
+async function shareReceipt(m){
+  const dt = new Date(m.ts);
+  const text = [
+    'SIMULACIÓN EDUCATIVA, Nueva BNA+',
+    'Comprobante de transferencia inmediata (ficticio)',
+    'Monto: ' + money(Math.abs(m.amount)),
+    'De: ' + m.from.name + ' (' + m.from.cuit + ')',
+    'Para: ' + m.to.name + ' (' + m.to.cuit + ')',
+    'CBU/CVU: ' + m.to.cbu,
+    'Banco: ' + m.to.bank,
+    'Motivo: ' + (m.motivo || 'Varios'),
+    'Número de operación: ' + m.op,
+    'Fecha: ' + fmtNum(dt),
+    'Este comprobante no tiene validez legal ni bancaria.'
+  ].join('\n');
+  try{
+    if(navigator.share){ await navigator.share({title:'Comprobante (simulado)', text}); return; }
+  }catch(e){ if(e && e.name === 'AbortError') return; }
+  try{ await navigator.clipboard.writeText(text); toast('Comprobante copiado. Pegalo donde quieras compartirlo.'); return; }catch(e){}
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove();
+    toast(ok ? 'Comprobante copiado. Pegalo donde quieras compartirlo.' : 'No se pudo compartir desde este navegador.');
+  }catch(e){ toast('No se pudo compartir desde este navegador.'); }
+}
+
+/* ---------- Compartir comprobante: PDF / JPG / PNG ---------- */
+function receiptFields(m){
+  const L = [['Operación','Transferencia Inmediata'], ['Monto', money(Math.abs(m.amount))], ['#','De:'],
+    ['Apellido y Nombre', m.from.name], ['CUIT/CUIL', m.from.cuit], ['Cuenta Origen', 'CA $ ' + accInfo(m.acc).num], ['Banco', m.from.bank], ['#','Para:'],
+    ['Apellido y Nombre', m.to.name], ['CUIT/CUIL', m.to.cuit], ['CBU/CVU', m.to.cbu], ['Banco', m.to.bank], ['Motivo', m.motivo || 'Varios']];
+  if(m.referencia) L.push(['Referencia', m.referencia]);
+  L.push(['@','Finalizada'], ['Número de operación', m.op], ['Número de transacción', m.txid || ''], ['Fecha', fmtNum(new Date(m.ts))]);
+  return L;
+}
+function receiptCanvas(m){
+  const W = 900, P = 56, FONT = 'Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', rows = receiptFields(m);
+  let H = 200; rows.forEach(r => H += r[0] === '#' ? 78 : 86); H += 130;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0,0,W,H);
+  x.save(); x.translate(W/2, H/2); x.rotate(-0.42); x.globalAlpha = .07; x.fillStyle = '#1F78AD'; x.font = '800 120px ' + FONT; x.textAlign = 'center'; x.fillText('SIMULACIÓN', 0, 40); x.restore();
+  x.textAlign = 'left';
+  x.font = '800 56px ' + FONT; x.fillStyle = '#2A8FC8'; x.fillText('Nueva BNA', P, P + 60);
+  const lw = x.measureText('Nueva BNA').width; x.fillStyle = '#F28A3C'; x.fillText('+', P + lw, P + 60);
+  let y = P + 120;
+  rows.forEach(([k,v]) => {
+    if(k === '#'){ y += 28; x.font = '700 36px ' + FONT; x.fillStyle = '#38485a'; x.fillText(v, P, y + 30); y += 50; return; }
+    x.font = '500 24px ' + FONT; x.fillStyle = '#8996a3'; x.fillText(k, P, y + 24);
+    if(k === '@'){
+      x.font = '700 24px ' + FONT; const w = x.measureText(v).width + 36;
+      x.fillStyle = '#CDE7C9'; x.beginPath(); if(x.roundRect) x.roundRect(P, y + 36, w, 40, 10); else x.rect(P, y + 36, w, 40); x.fill();
+      x.fillStyle = '#2E6B26'; x.fillText(v, P + 18, y + 64);
+    } else {
+      let fs = 30; x.font = '700 ' + fs + 'px ' + FONT;
+      while(x.measureText(v).width > W - 2*P && fs > 16){ fs--; x.font = '700 ' + fs + 'px ' + FONT; }
+      x.fillStyle = '#38485a'; x.fillText(v, P, y + 62);
+    }
+    y += 86;
+  });
+  x.textAlign = 'center'; x.font = '500 22px ' + FONT; x.fillStyle = '#8996a3';
+  x.fillText('Comprobante ficticio con fines educativos.', W/2, H - 70); x.fillText('No tiene validez legal ni bancaria.', W/2, H - 38);
+  return c;
+}
+const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+async function pdfFromJpeg(blob, w, h){
+  const jpg = new Uint8Array(await blob.arrayBuffer()), enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const put = d => { const u = typeof d === 'string' ? enc.encode(d) : d; parts.push(u); len += u.length; };
+  const pw = 595.28, ph = +(pw * h / w).toFixed(2);
+  put('%PDF-1.4\n');
+  const obj = (n, body) => { offs[n] = len; put(n + ' 0 obj\n' + body + '\nendobj\n'); };
+  obj(1, '<</Type/Catalog/Pages 2 0 R>>');
+  obj(2, '<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`);
+  offs[4] = len; put(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`); put(jpg); put('\nendstream\nendobj\n');
+  const cs = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  obj(5, `<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+  const xr = len; let t = 'xref\n0 6\n0000000000 65535 f \n';
+  for(let i = 1; i <= 5; i++) t += String(offs[i]).padStart(10,'0') + ' 00000 n \n';
+  put(t + `trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts, {type:'application/pdf'});
+}
+async function receiptFile(m, kind){
+  try{ await document.fonts.ready; }catch(e){}
+  const c = receiptCanvas(m), base = 'comprobante-' + m.op;
+  if(kind === 'png') return new File([await toBlob(c,'image/png')], base + '.png', {type:'image/png'});
+  const jb = await toBlob(c, 'image/jpeg', .92);
+  if(kind === 'jpg') return new File([jb], base + '.jpg', {type:'image/jpeg'});
+  return new File([await pdfFromJpeg(jb, c.width, c.height)], base + '.pdf', {type:'application/pdf'});
+}
+async function shareAs(m, kind){
+  toast('Preparando comprobante…');
+  let file;
+  try{ file = await receiptFile(m, kind); }catch(e){ return toast('No se pudo generar el archivo.'); }
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Comprobante (simulado)'}); return; }
+  }catch(e){ if(e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(file), a = document.createElement('a');
+  a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast('Comprobante descargado: ' + file.name);
+}
+function closeShare(){ const e = $('#shareSheet'); if(e) e.remove(); }
+function openShare(m){
+  closeShare();
+  const el = document.createElement('div'); el.id = 'shareSheet';
+  const opt = (k, ic, t, d) => `<button class="opt" data-k="${k}"><span class="ic">${icon(ic)}</span><span><b class="block" style="color:var(--navy)">${t}</b><span class="hint block" style="margin-top:2px">${d}</span></span></button>`;
+  el.innerHTML = `<div class="shbg"></div><div class="shbox" role="dialog" aria-modal="true" aria-label="Compartir comprobante">
+    <p class="lbl" style="text-align:center;margin:0">Compartir comprobante</p>
+    ${opt('pdf','file','PDF','Documento listo para enviar')}${opt('jpg','image','Imagen JPG','Liviana, ideal para chats')}${opt('png','image','Imagen PNG','Máxima calidad')}${opt('txt','share','Texto','Copia los datos principales')}
+    <button class="btn btn-ghost" data-k="x">Cancelar</button></div>`;
+  document.body.appendChild(el);
+  el.onclick = e => {
+    if(e.target.classList.contains('shbg')) return closeShare();
+    const b = e.target.closest('[data-k]'); if(!b) return;
+    closeShare();
+    if(b.dataset.k === 'txt') shareReceipt(m); else if(b.dataset.k !== 'x') shareAs(m, b.dataset.k);
+  };
+}
+
+/* ---------- Pagar ---------- */
+function showPay(v={}){
+  const chips = ['Kiosco escolar','Cooperadora','Servicio de luz','Transporte'];
+  setSheet('Pagar', `
+    <form id="f" class="p-5 space-y-5" novalidate>
+      <div>
+        <label class="lbl" for="shop">Comercio o servicio</label>
+        <input id="shop" class="inp" autocomplete="off" maxlength="40" placeholder="ej. Kiosco escolar" value="${esc(v.shop||'')}">
+        <div class="flex flex-wrap gap-2 mt-3">${chips.map(c => `<button type="button" class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      </div>
+      <div>
+        ${amountField('amt', v.amt)}
+        <p class="hint">Saldo disponible: ${esc(money(cur().balance))}</p>
+      </div>
+      <p id="err" class="err" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Continuar</button>
+    </form>`);
+  sheetBody.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => { $('#shop').value = b.dataset.chip; $('#amt').focus(); });
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const vals = {shop:$('#shop').value.trim(), amt:$('#amt').value};
+    if(!vals.shop) return setErr('Escribí a quién le pagás.');
+    const a = parseMoney(vals.amt);
+    if(isNaN(a) || a <= 0) return setErr('Ingresá un monto mayor a $0,00.');
+    if(a > MAX) return setErr('El monto supera el límite de la simulación ($50.000.000,00).');
+    if(a > cur().balance) return setErr(`Saldo insuficiente. Tenés ${money(cur().balance)} disponibles.`);
+    showConfirm({
+      title:'Confirmar pago', lead:'Vas a pagar', rows:[['Desde', curInfo().label], ['Comercio o servicio', vals.shop]], amount:a, cta:'Confirmar pago',
+      onEdit: () => showPay(vals),
+      onOk: () => {
+        if(a > cur().balance){ toast('Saldo insuficiente.'); return showPay(vals); }
+        const mv = addMove({kind:'payment', title:'Pago a ' + vals.shop, name:vals.shop, amount:-a});
+        showSuccess('Pago realizado', mv, 'Pagaste en ' + vals.shop);
+      }
+    });
+  };
+}
+
+/* ---------- Ingresar dinero ---------- */
+function showIngresar(){
+  setSheet('Ingresar dinero', `
+    <div class="p-5 space-y-4">
+      <div class="card">
+        <div class="row"><dt>Cuenta</dt><dd>${esc(curInfo().label)}</dd></div>
+        <div class="row"><dt>Tu alias</dt><dd>${esc(curInfo().alias)}</dd></div>
+        <div class="row"><dt>Tu CVU</dt><dd>${esc(curInfo().cvu)}</dd></div>
+      </div>
+      <button id="oIn" class="opt">
+        <span class="ic">${icon('down')}</span>
+        <span><b class="block" style="color:var(--navy)">Recibir una transferencia</b><span class="hint block" style="margin-top:2px">Simulá que alguien te envía plata.</span></span>
+      </button>
+      <button id="oLoan" class="opt">
+        <span class="ic">${icon('bank')}</span>
+        <span><b class="block" style="color:var(--navy)">Pedir un préstamo</b><span class="hint block" style="margin-top:2px">Mirá cuánto cuesta devolverlo.</span></span>
+      </button>
+    </div>`, false);
+  $('#oIn').onclick = () => go('Recibir transferencia', () => showReceived());
+  $('#oLoan').onclick = () => go('Pedir un préstamo', showLoan);
+}
+
+function showReceived(v={}){
+  setSheet('Recibir transferencia', `
+    <form id="f" class="p-5 space-y-5" novalidate>
+      <div>
+        <label class="lbl" for="from">¿Quién te transfiere?</label>
+        <input id="from" class="inp" autocomplete="off" maxlength="40" placeholder="ej. Mamá" value="${esc(v.from||'')}">
+      </div>
+      ${amountField('amt', v.amt)}
+      <p id="err" class="err" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Simular transferencia recibida</button>
+    </form>`);
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const from = $('#from').value.trim();
+    if(!from) return setErr('Escribí quién te transfiere.');
+    const a = parseMoney($('#amt').value);
+    if(isNaN(a) || a <= 0) return setErr('Ingresá un monto mayor a $0,00.');
+    if(a > MAX) return setErr('El monto supera el límite de la simulación ($50.000.000,00).');
+    go('Recibir transferencia', () => {
+      const mv = addMove({kind:'transfer_in', title:'Transferencia de ' + from, name:from, amount:a});
+      showSuccess('Transferencia recibida', mv, 'Se acreditó el dinero en tu cuenta.');
+    }, {head:false});
+  };
+}
+
+/* ---------- Préstamo ---------- */
+const TEM = 0.09; // tasa mensual ficticia
+function loanCalc(P, n){
+  const cuota = Math.round(P * TEM / (1 - Math.pow(1 + TEM, -n)));
+  return {cuota, total:cuota*n, extra:cuota*n - P};
+}
+function showLoan(){
+  if(state.debt){
+    setSheet('Pedir un préstamo', `
+      <div class="p-5 space-y-4">
+        <div class="callout">Ya tenés un préstamo activo. Pagá todas las cuotas desde la pantalla principal antes de pedir otro.</div>
+        <button id="vh" class="btn btn-ghost">Volver</button>
+      </div>`, false);
+    $('#vh').onclick = closeSheet;
+    return;
+  }
+  let n = 6;
+  setSheet('Pedir un préstamo', `
+    <form id="f" class="p-5 space-y-5" novalidate>
+      ${amountField('amt')}
+      <p class="hint" style="margin-top:-12px">Entre $1.000,00 y $500.000,00.</p>
+      <div>
+        <p class="lbl">Cantidad de cuotas</p>
+        <div class="flex gap-2" id="cuotas">
+          ${[3,6,12].map(x => `<button type="button" class="chip ${x===n?'on':''}" data-n="${x}">${x} cuotas</button>`).join('')}
+        </div>
+      </div>
+      <div class="card" id="sum"></div>
+      <div class="callout" id="why"></div>
+      <p id="err" class="err" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Pedir préstamo</button>
+    </form>`);
+  const upd = () => {
+    const P = parseMoney($('#amt').value);
+    const ok = !isNaN(P) && P > 0;
+    const c = ok ? loanCalc(P, n) : null;
+    $('#sum').innerHTML = `
+      <div class="row"><dt>Tasa mensual (ficticia)</dt><dd>9%</dd></div>
+      <div class="row"><dt>Valor de cada cuota</dt><dd>${c ? esc(money(c.cuota)) : '—'}</dd></div>
+      <div class="row"><dt>Total a devolver</dt><dd>${c ? esc(money(c.total)) : '—'}</dd></div>
+      <div class="row"><dt>Intereses que pagás</dt><dd>${c ? esc(money(c.extra)) : '—'}</dd></div>`;
+    $('#why').innerHTML = c
+      ? `Por cada <b>$100</b> que recibís, devolvés <b>${esc(money(Math.round(c.total / P * 10000)))}</b>.`
+      : 'Ingresá un monto para ver cuánto cuesta devolver el préstamo.';
+  };
+  $('#amt').oninput = upd;
+  sheetBody.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+    n = +b.dataset.n;
+    sheetBody.querySelectorAll('[data-n]').forEach(x => x.classList.toggle('on', x === b));
+    upd();
+  });
+  upd();
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const P = parseMoney($('#amt').value);
+    if(isNaN(P) || P < 100000 || P > 50000000) return setErr('Pedí un monto entre $1.000,00 y $500.000,00.');
+    const c = loanCalc(P, n);
+    showConfirm({
+      title:'Confirmar préstamo', lead:'Vas a recibir', amount:P, after:cur().balance + P,
+      rows:[['Cuotas', `${n} de ${money(c.cuota)}`], ['Total a devolver', money(c.total)], ['Intereses', money(c.extra)]],
+      cta:'Aceptar préstamo', onEdit: showLoan,
+      onOk: () => {
+        state.debt = {principal:P, n, cuota:c.cuota, paid:0, total:c.total, acc:activeId};
+        const mv = addMove({kind:'loan', title:'Préstamo acreditado', amount:P, meta:{n, cuota:c.cuota, total:c.total}});
+        showSuccess('Préstamo acreditado', mv, `Vas a devolver ${money(c.total)} en ${n} cuotas.`);
+      }
+    });
+  };
+}
+
+function startLoanPayment(){
+  const d = state.debt; if(!d) return;
+  const accId = d.acc || 'a1', ac = accState(accId);
+  if(ac.balance < d.cuota){ toast('Saldo insuficiente para pagar la cuota. Ingresá dinero primero.'); return; }
+  const k = d.paid + 1;
+  showConfirm({
+    title:'Pagar cuota', lead:'Vas a pagar', amount:d.cuota, after:ac.balance - d.cuota,
+    rows:[['Desde', accInfo(accId).label], ['Concepto', 'Préstamo'], ['Cuota', `${k} de ${d.n}`]], cta:'Pagar cuota', onEdit: closeSheet,
+    onOk: () => {
+      if(!state.debt || ac.balance < d.cuota){ toast('Saldo insuficiente.'); return closeSheet(); }
+      state.debt.paid = k;
+      const meta = {k, n:d.n};
+      if(state.debt.paid >= state.debt.n) state.debt = null;
+      const mv = addMove({acc:accId, kind:'loan_payment', title:`Cuota ${k} de ${d.n} del préstamo`, amount:-d.cuota, meta});
+      showSuccess('Cuota pagada', mv, k === d.n ? 'Terminaste de pagar el préstamo.' : `Te quedan ${d.n - k} cuotas.`);
+    }
+  });
+}
+
+/* ---------- Compartir cuenta ---------- */
+function showShare(id){
+  const a = accInfo(id);
+  setSheet('Compartir cuenta', `
+    <div class="p-5 space-y-4">
+      <dl class="card">
+        <div class="row"><dt>Titular</dt><dd>${esc(SENDER.name)}</dd></div>
+        <div class="row"><dt>Cuenta</dt><dd>${esc(a.label)}</dd></div>
+        <div class="row"><dt>Alias</dt><dd>${esc(a.alias)}</dd></div>
+        <div class="row"><dt>CVU</dt><dd>${esc(a.cvu)}</dd></div>
+      </dl>
+      <p class="hint">Con estos datos otra persona puede transferirte. Compartí tu alias solo con gente de confianza.</p>
+      <button id="vh" class="btn btn-ghost">Cerrar</button>
+    </div>`, false);
+  $('#vh').onclick = closeSheet;
+}
+
+/* ---------- Ajustes secretos (docente) ---------- */
+const BANKS = ['MERCADO PAGO','BANCO PATAGONIA S.A.','BANCO DE LA NACION ARGENTINA','BANCO GALICIA','BANCO SANTANDER','BANCO MACRO','BBVA','BRUBANK','NARANJA X','UALÁ','N/A'];
+const rnd = n => Array.from({length:n}, () => Math.floor(Math.random()*10)).join('');
+const genCuit = () => cuitFrom(['20','27','23','30'][Math.floor(Math.random()*4)], String(1e7 + Math.floor(Math.random()*8e7)));
+const genCbu = () => '00000031' + rnd(14);
+const ALIAS_RE = /^[a-z0-9._-]{6,20}$/;
+const normAlias = v => v.trim().toLowerCase().replace(/\s+/g,'');
+function normCuit(v){ const d = v.replace(/\D/g,''); return d.length === 11 ? `${d.slice(0,2)}-${d.slice(2,10)}-${d.slice(10)}` : null; }
+const bankList = () => `<datalist id="banks">${BANKS.map(b => `<option value="${esc(b)}">`).join('')}</datalist>`;
+const fld = (id, label, val, o={}) => {
+  const inp = o.area
+    ? `<textarea id="${id}" class="inp" rows="2" style="resize:none" placeholder="${esc(o.ph||'')}">${esc(val)}</textarea>`
+    : `<input id="${id}" class="inp" autocomplete="off" ${o.list ? `list="${o.list}"` : ''} placeholder="${esc(o.ph||'')}" value="${esc(val)}">`;
+  return `<div><label class="lbl" for="${id}">${label}</label><div style="display:flex;gap:8px;align-items:center">${inp}${o.gen ? `<button type="button" class="chip" data-gen="${id}">Generar</button>` : ''}</div></div>`;
+};
+const wireGen = map => sheetBody.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { $('#' + b.dataset.gen).value = map[b.dataset.gen](); });
+const refreshAll = () => { renderAccts(); renderHome(); };
+
+function showSecret(){
+  setSheet('Ajustes del simulador', `
+    <div class="stack">
+      <div class="callout">Zona del docente: lo que guardes acá queda solo en este dispositivo.</div>
+      <button id="sMe" class="opt"><span class="ic">${icon('user')}</span><span><b class="block" style="color:var(--navy)">Mi cuenta</b><span class="hint block" style="margin-top:2px">Nombre, CUIT/CUIL, banco, alias y CVU.</span></span></button>
+      <button id="sCt" class="opt"><span class="ic">${icon('plus')}</span><span><b class="block" style="color:var(--navy)">Contactos ficticios (${state.contacts.length})</b><span class="hint block" style="margin-top:2px">Pegá los datos y la app los ordena sola.</span></span></button>
+      <button id="sPw" class="opt"><span class="ic">${icon('lock')}</span><span><b class="block" style="color:var(--navy)">Contraseña de acceso</b><span class="hint block" style="margin-top:2px">Cambiala o volvé a la original.</span></span></button>
+      <button id="sBal" class="opt"><span class="ic">${icon('cash')}</span><span><b class="block" style="color:var(--navy)">Dinero en cuenta</b><span class="hint block" style="margin-top:2px">Cambiá el saldo de cada cuenta.</span></span></button>
+      <button id="sNote" class="opt"><span class="ic">${icon('bell')}</span><span><b class="block" style="color:var(--navy)">Mensajes y notas (${(state.notes || []).length})</b><span class="hint block" style="margin-top:2px">Avisos que aparecen arriba, en la ventana que elijas.</span></span></button>
+      <button id="sOut" class="btn btn-ghost">Cerrar sesión</button>
+      <button id="sDef" class="btn btn-ghost">Restaurar datos por defecto</button>
+    </div>`, false);
+  $('#sMe').onclick = showMyProfile;
+  $('#sCt').onclick = showContactsAdmin;
+  $('#sPw').onclick = showPassword;
+  $('#sBal').onclick = showBalances; $('#sNote').onclick = showNotesAdmin; $('#sOut').onclick = () => lock();
+  $('#sDef').onclick = () => {
+    if(!confirm('¿Restaurar tus datos y los contactos originales? Los contactos que creaste se borran.')) return;
+    state.contacts = defContacts(); state.profile = DEF_PROFILE(); applyProfile(); save(); refreshAll(); toast('Datos restaurados.'); showSecret();
+  };
+}
+
+function showContactsAdmin(){
+  setSheet('Contactos ficticios', `
+    <button id="cNew" class="newtr">${icon('plus', 26)}<span>Nuevo contacto (pegar datos)</span></button>
+    <div style="background:#fff;flex:1 0 auto">${state.contacts.map(c => `
+      <div class="ct" role="button" tabindex="0" data-id="${esc(c.id)}"><span class="av">${esc(initials(c.name))}</span>
+        <span class="tx"><p class="nm">${esc(c.name)}</p><p class="sm">${esc(c.bank)} · ${esc(c.alias)}</p><p class="sm">${c.contact === false ? 'Oculto en la lista de Transferencias' : 'Visible en Transferencias'}</p></span></div>`).join('')
+      || '<p class="hint" style="padding:20px;text-align:center">Todavía no hay contactos.</p>'}</div>`, false, {back:showSecret});
+  $('#cNew').onclick = () => editContact();
+  sheetBody.querySelectorAll('.ct').forEach(el => el.onclick = () => editContact(el.dataset.id));
+}
+
+/* ---------- Detector de datos pegados ---------- */
+const plain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const BANK_PATTERNS = [
+  [/mercado\s*pago|mercadopago|\bmp\b/, 'MERCADO PAGO'],
+  [/patagonia/, 'BANCO PATAGONIA S.A.'],
+  [/nacion|\bbna\b/, 'BANCO DE LA NACION ARGENTINA'],
+  [/galicia/, 'BANCO GALICIA'], [/santander/, 'BANCO SANTANDER'], [/macro/, 'BANCO MACRO'],
+  [/bbva/, 'BBVA'], [/brubank/, 'BRUBANK'], [/naranja/, 'NARANJA X'], [/uala/, 'UALÁ'], [/\bn\/a\b/, 'N/A']
+];
+const FIELD_LABELS = [
+  ['alias', /^alias$/],
+  ['name',  /^(nombre y apellido|apellido y nombre|nombre completo|nombre|titular|razon social|destinatario)$/],
+  ['bank',  /^(banco|entidad|banco destino)$/],
+  ['cuit',  /^(cuit\/cuil|cuil\/cuit|cuit|cuil)$/],
+  ['cbu',   /^(cbu\/cvu|cvu\/cbu|cbu|cvu)$/]
+];
+const labelOf = s => { const k = plain(s).replace(/[:.\s]+$/,'').trim(); const f = FIELD_LABELS.find(([,re]) => re.test(k)); return f ? f[0] : null; };
+const bankOf = s => { const p = plain(s); for(const [re,n] of BANK_PATTERNS) if(re.test(p)) return n; return /^banco\b/.test(p) ? s.trim().toUpperCase() : ''; };
+const cleanTok = t => t.replace(/^[("'\[]+|[)"'\],;:]+$/g,'');
+const isAliasTok = t => { const a = t.toLowerCase(); return ALIAS_RE.test(a) && /[a-z]/.test(a) && /[._-]/.test(a) && !/^[._-]|[._-]$/.test(a); };
+
+function parseContact(text){
+  const out = {name:'', alias:'', cuit:'', bank:'', cbu:''};
+  const raw = String(text || '').replace(/\u00a0/g,' ').replace(/\r/g,'').replace(/([:=])(?=\S)/g,'$1 ');
+  if(!raw.trim()) return out;
+  let segs = raw.split(/\n|\||;|\t/);
+  if(segs.length === 1 && (raw.match(/,/g) || []).length >= 3) segs = raw.split(',');
+  segs = segs.map(x => x.trim()).filter(Boolean);
+
+  // 1) "Campo: valor" o "Campo" y el valor en la línea siguiente
+  const lab = {}, used = new Set();
+  segs.forEach((x,i) => {
+    if(used.has(i)) return;
+    const m = x.match(/^([A-Za-zÁÉÍÓÚÜÑáéíóúüñ\/ ]{3,28}?)\s*[:=]\s*(.+)$/);
+    const f1 = m && labelOf(m[1]);
+    if(f1){ if(!lab[f1]) lab[f1] = m[2].trim(); used.add(i); return; }
+    const f2 = labelOf(x);
+    if(f2){
+      used.add(i);
+      if(i + 1 < segs.length && !labelOf(segs[i+1]) && !used.has(i+1)){ if(!lab[f2]) lab[f2] = segs[i+1]; used.add(i+1); }
+    }
+  });
+
+  // 2) CUIT/CUIL (11 dígitos) y CBU/CVU (22 dígitos), con o sin guiones
+  const grab = x => x.split(/\s+/).map(tok => {
+    const t = cleanTok(tok);
+    if(/^[\d-]+$/.test(t)){
+      const d = t.replace(/\D/g,'');
+      if(d.length === 22 && !out.cbu){ out.cbu = d; return ''; }
+      if(d.length === 11 && !out.cuit){ out.cuit = normCuit(d); return ''; }
+    }
+    return tok;
+  }).filter(Boolean).join(' ');
+  const runs = x => x.replace(/\d[\d .-]*\d/g, r => {
+    const d = r.replace(/\D/g,'');
+    if(d.length === 22 && !out.cbu){ out.cbu = d; return ' '; }
+    if(d.length === 11 && !out.cuit){ out.cuit = normCuit(d); return ' '; }
+    return r;
+  });
+  Object.keys(lab).forEach(k => { lab[k] = grab(lab[k]); });
+  let rest = segs.filter((_,i) => !used.has(i)).map(grab);
+  if(!out.cbu || !out.cuit){
+    Object.keys(lab).forEach(k => { if(k === 'cbu' || k === 'cuit') runs(segs.find(x => x.includes(lab[k])) || ''); });
+    rest = rest.map(runs);
+    if(!out.cbu || !out.cuit) runs(raw);
+  }
+  rest = rest.map(x => x.trim()).filter(Boolean);
+
+  // 3) alias
+  if(lab.alias) out.alias = cleanTok(lab.alias.trim().split(/\s+/)[0] || '').toLowerCase();
+  if(!out.alias){
+    for(let i = 0; i < rest.length && !out.alias; i++){
+      const toks = rest[i].split(/\s+/);
+      const k = toks.findIndex(t => isAliasTok(cleanTok(t)));
+      if(k >= 0){ out.alias = cleanTok(toks[k]).toLowerCase(); toks.splice(k,1); rest[i] = toks.join(' '); }
+    }
+  }
+  if(!out.alias){
+    const i = rest.findIndex(x => /^[a-z0-9]{6,20}$/.test(x) && /[a-z]/.test(x) && !bankOf(x));
+    if(i >= 0){ out.alias = rest[i]; rest[i] = ''; }
+  }
+  rest = rest.map(x => x.trim()).filter(Boolean);
+
+  // 4) banco
+  if(lab.bank) out.bank = bankOf(lab.bank) || lab.bank.trim().toUpperCase();
+  if(!out.bank){
+    for(let i = 0; i < rest.length && !out.bank; i++){
+      const p = plain(rest[i]);
+      const hit = BANK_PATTERNS.find(([re]) => re.test(p));
+      if(hit){
+        out.bank = hit[1];
+        const mm = p.match(hit[0]);
+        if(/^banco\b/.test(p) || rest[i].trim().split(/\s+/).length <= 3) rest[i] = '';
+        else rest[i] = (rest[i].slice(0, mm.index) + ' ' + rest[i].slice(mm.index + mm[0].length)).trim();
+      }else if(/^banco\b/.test(p)){ out.bank = rest[i].trim().toUpperCase(); rest[i] = ''; }
+    }
+    rest = rest.map(x => x.trim()).filter(Boolean);
+  }
+
+  // 5) nombre completo
+  out.name = lab.name ? lab.name.trim() : '';
+  if(!out.name){
+    const ok = x => /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ'.,\- ]{3,60}$/.test(x) && (x.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g) || []).length >= 3 && !labelOf(x);
+    const cands = rest.map(x => x.replace(/^[,:\-\s]+|[,:\-\s]+$/g,'').trim()).filter(ok);
+    out.name = cands.find(x => /\s/.test(x)) || cands[0] || '';
+  }
+  out.name = out.name.replace(/\s{2,}/g,' ');
+  return out;
+}
+
+function editContact(id){
+  const isNew = !state.contacts.some(x => x.id === id);
+  const c = isNew ? {name:'', alias:'', cuit:'', bank:'', cbu:'', phone:'', email:'', context:'', contact:true} : state.contacts.find(x => x.id === id);
+  setSheet(isNew ? 'Nuevo contacto' : 'Editar contacto', `${bankList()}
+    <form id="f" class="stack" novalidate>
+      <div>
+        <label class="lbl" for="cPaste">Pegá los datos del contacto</label>
+        <textarea id="cPaste" class="inp" rows="5" style="resize:vertical" placeholder="Alias, nombre completo, CUIT/CUIL, CBU/CVU y banco, en cualquier orden"></textarea>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
+          <button type="button" id="cClip" class="chip">Pegar del portapapeles</button>
+          <span id="cSum" class="hint" style="margin:0" role="status"></span>
+        </div>
+      </div>
+      <p class="lbl" style="margin:0;color:var(--sky-dd)">Datos detectados (podés corregirlos)</p>
+      ${fld('cName','Nombre completo *',c.name)}
+      ${fld('cAlias','Alias *',c.alias)}
+      ${fld('cCuit','CUIT/CUIL *',c.cuit,{gen:1,ph:'20-12345678-9'})}
+      ${fld('cBank','Banco *',c.bank,{list:'banks'})}
+      ${fld('cCbu','CBU/CVU * (22 números)',c.cbu,{gen:1})}
+      <label class="tgl"><input id="cShow" type="checkbox" ${c.contact !== false ? 'checked' : ''}> Mostrar en la lista de Transferencias</label>
+      <p id="err" class="err" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Guardar</button>
+      <button id="cGo" class="btn btn-orange" type="button">Guardar y transferir</button>
+      ${isNew ? '' : '<button id="cDel" class="btn btn-ghost" type="button">Eliminar contacto</button>'}
+    </form>`, false, {back:showContactsAdmin});
+  wireGen({cCuit:genCuit, cCbu:genCbu});
+
+  const ids = {name:'cName', alias:'cAlias', cuit:'cCuit', bank:'cBank', cbu:'cCbu'};
+  const names = {name:'nombre', alias:'alias', cuit:'CUIT/CUIL', bank:'banco', cbu:'CBU/CVU'};
+  const detect = () => {
+    const txt = $('#cPaste').value;
+    if(!txt.trim()){ $('#cSum').textContent = ''; return; }
+    const r = parseContact(txt);
+    Object.keys(ids).forEach(k => { if(r[k]) $('#' + ids[k]).value = r[k]; });
+    const miss = Object.keys(ids).filter(k => !$('#' + ids[k]).value.trim()).map(k => names[k]);
+    $('#cSum').textContent = miss.length ? `Falta: ${miss.join(', ')}.` : 'Detecté los 5 datos.';
+  };
+  let tm;
+  $('#cPaste').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(detect, 250); });
+  $('#cClip').onclick = async () => {
+    try{
+      const t = await navigator.clipboard.readText();
+      if(!t.trim()) return toast('El portapapeles está vacío.');
+      $('#cPaste').value = t; detect();
+    }catch(e){ toast('Mantené presionado el cuadro de texto y elegí Pegar.'); $('#cPaste').focus(); }
+  };
+
+  const collect = () => {
+    const v = {name:$('#cName').value.trim(), alias:normAlias($('#cAlias').value), bank:$('#cBank').value.trim(), cbu:$('#cCbu').value.replace(/\s/g,''), contact:$('#cShow').checked};
+    const cuit = normCuit($('#cCuit').value);
+    if(!v.name) return setErr('Falta el nombre completo.');
+    if(!ALIAS_RE.test(v.alias)) return setErr('El alias debe tener de 6 a 20 caracteres: letras, números, punto, guion o guion bajo.');
+    if(!cuit) return setErr('El CUIT/CUIL debe tener 11 números.');
+    if(!v.bank) return setErr('Falta el nombre del banco.');
+    if(!/^\d{22}$/.test(v.cbu)) return setErr('El CBU/CVU debe tener 22 números.');
+    if(state.contacts.some(x => x.id !== c.id && (x.alias === v.alias || x.cbu === v.cbu)) || ACCS.some(a => a.alias === v.alias || a.cvu === v.cbu))
+      return setErr('Ya existe un contacto o una cuenta tuya con ese alias o CBU/CVU.');
+    v.cuit = cuit; setErr(''); return v;
+  };
+  const persist = v => { if(isNew){ c.id = uid(); Object.assign(c, v); state.contacts.push(c); } else Object.assign(c, v); save(); };
+  $('#f').onsubmit = e => { e.preventDefault(); const v = collect(); if(!v) return; persist(v); toast('Contacto guardado.'); showContactsAdmin(); };
+  $('#cGo').onclick = () => { const v = collect(); if(!v) return; persist(v); go('Transferencias', () => showNewTransfer({dest:c.alias}), {kebab:true, back:backToList}); };
+  if(!isNew) $('#cDel').onclick = () => { if(confirm('¿Eliminar a ' + c.name + '?')){ state.contacts = state.contacts.filter(x => x.id !== c.id); save(); showContactsAdmin(); } };
+}
+
+function showMyProfile(){
+  const p = state.profile;
+  setSheet('Mi cuenta', `${bankList()}
+    <form id="f" class="stack" novalidate>
+      ${fld('pName','Nombre completo *',p.name)}
+      ${fld('pCuit','CUIT/CUIL *',p.cuit,{gen:1})}
+      ${fld('pBank','Banco *',p.bank,{list:'banks'})}
+      ${ACCS.map((a,i) => `<p class="lbl" style="margin:6px 0 -6px;color:var(--sky-dd)">Cuenta ${i+1}</p>${fld('l_'+a.id,'Texto de la cuenta *',a.label)}${fld('n_'+a.id,'Número de cuenta *',a.num)}${fld('al_'+a.id,'Alias *',a.alias)}${fld('cv_'+a.id,'CVU * (22 números)',a.cvu,{gen:1})}`).join('')}
+      <p id="err" class="err" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Guardar cambios</button>
+      <button id="pDef" class="btn btn-ghost" type="button">Restaurar mis datos originales</button>
+    </form>`, false, {back:showSecret});
+  const gens = {pCuit:genCuit}; ACCS.forEach(a => gens['cv_' + a.id] = genCbu); wireGen(gens);
+  $('#pDef').onclick = () => { state.profile = DEF_PROFILE(); applyProfile(); save(); refreshAll(); toast('Datos originales restaurados.'); showSecret(); };
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const name = $('#pName').value.trim(), bank = $('#pBank').value.trim(), cuit = normCuit($('#pCuit').value), accs = {};
+    if(!name) return setErr('Escribí tu nombre completo.');
+    if(!cuit) return setErr('El CUIT/CUIL debe tener 11 números.');
+    if(!bank) return setErr('Escribí el nombre del banco.');
+    for(const a of ACCS){
+      const o = {label:$('#l_'+a.id).value.trim(), num:$('#n_'+a.id).value.replace(/\s/g,''), alias:normAlias($('#al_'+a.id).value), cvu:$('#cv_'+a.id).value.replace(/\s/g,'')};
+      if(!o.label) return setErr('Completá el texto de cada cuenta.');
+      if(!/^\d{6,22}$/.test(o.num)) return setErr('El número de cuenta debe tener entre 6 y 22 números.');
+      if(!ALIAS_RE.test(o.alias)) return setErr('El alias de cada cuenta debe tener de 6 a 20 caracteres (letras, números, punto, guion).');
+      if(!/^\d{22}$/.test(o.cvu)) return setErr('El CVU de cada cuenta debe tener 22 números.');
+      accs[a.id] = o;
+    }
+    const v = Object.values(accs);
+    if(v[0].alias === v[1].alias || v[0].cvu === v[1].cvu) return setErr('Las dos cuentas necesitan alias y CVU distintos.');
+    if(state.contacts.some(c => v.some(o => o.alias === c.alias || o.cvu === c.cbu))) return setErr('Un alias o CVU coincide con un contacto guardado. Cambialo en uno de los dos.');
+    state.profile = {name, cuit, bank, accs}; applyProfile(); save(); refreshAll(); toast('Datos de tu cuenta guardados.'); showSecret();
+  };
+}
+
+/* ---------- Contraseña de acceso ---------- */
+const FROG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAMAAABrrFhUAAAAwFBMVEVum2BiYmKiznmDqHyRsYrD1rm90blesjBuwTvg6d5ntziGtTx2qDONvEFlmSpWjSNckSWTwUTE6JYoZxv9/v3EoG8ZGRk3dyNZpzIbXA8xch4KCgo9gSXLn3NCfSq744zO8J6w2YV1t0MubSGzpWWVrFOm2Xiwx6tklVJ1qFeWyG3O2Mya02tViEl6wkvm6eYeYBKJuGiXtpFpaWnZ5NY2NjZWVlanp6cgXhXQ8qCIiIi3t7cnJyeZmZmlqF3GxsYAs3R0AAAAQHRSTlP/////////////////////////////////////////////////////////////////////////////////////73leyQAAEaVJREFUeNrtnXlDo77TwNFdd78PiyQtaoBWetpLrcdqvd33/65+4QoJV0kItD5m/lJb05lPZiaTi2qdby6aAqAAKAAKgAKgACgACoACoAAoAAqAAqAAKAAKwLcDcPzNRQFQABQABUABUAAUAAVAAVAAFAAFQAFQABQABUABUAAUAAVAAVAAFIBvBODPNxcFQAFQABQABUABUAAUAAVAAagtx3/+6IZhYjGM8FeJbePW4raN8Nc9A3D8x4AAWbEgBKAhiwFu2wQe1bjftqzGNUkaUsZTikphYMCctl1g6sf7AkDP0zAUz6xtPihq2+e7FwCgSymF+lgQ/ZdaCAyP6vSgbaZxCQhqAzARcUpo60Rs2I8VRUb93kfQNqi2ScC5cMcAiIqAMp4o2o9fFHQtYn1O23HYIWOXAAwU9YNeILCGlqAYbcggQmDuDkBkXqH5vgBBAhHbvl3SdpR9wK4AhPb3Db1Uoo7i7CcjsM21y9uO8ILdAIDbu5/W0uS3H21v265LQKtpf7qL7EByM4HJaz9INWMEbacdDtUjIAzADFyUtdMfnRzHefaLFDvbTwZf/MP/6BYAmgSN47b70JBHQBSAkbbfBpNnrN7EwzLBmrIMbK5M6KVjC495gem4bRRQYHJjiKtdAGEfMUO+43ja/PLmBMvD5f0COc4EpAh4HOMfpM1/dibX90cPJ0Hjc82zMF87RcBoFQBg4x9OHGsxP2Fkfo0RQDYPwMrBBehRxPHuH5i2jzSMgMIb+FebAEy2j3D3Xx+dZGTu0VqCqt2EmPyP2U7us20/aLeUE9jiaUAMAKsjerZyVPQFa9lnHBVUHF3sxHGc64fctufImdiMfxmtAWB1RA46OimQufXcZ7rJrJRdQWLY7Y+ith+uKQJI1AU00QwIE/u9/zsplEuUEOhXyYOAdi5Mel7c9skiIWCLuoAmmAHICNh/RiX2YwIJqypKBiVQ8g/OfVnbJ9cOqusCmmAGgEkfHZXqeHLvkGgB25WEtANMHK287RtEosWn6xqtADCoEsCYsH307/XvZvP345LJhKSbKrgADRc4HmPt08Fms3l9Y3LMLaGLxKohAQB+P/aJjteUOh+PZ71Azg7e6G56hpSSZlW4GBcF8t/mPWy79/6aSxeKxYAmlgLtWMfbX4mhm8D2QHq9v3QQVFYSUnD7dAC8nlGNP/5LPnRCHEYsDWq1IoB2gMv33tnfp4+DWMuDG/IScQF724zASyKAcYC/vd7Bx9Pfs6jtsyfyyg9CFwmtDmlCRUCfDIFklLp57J0Ffk8IbAqUNLaMAUYWLm4z8Kh/Z7EQH3gg7igWA5pQCiCdhIiOGxz44U+PcT+9UkOhnYwDsNy7CCvnZ/z/b72z9ygSIrpnj9RQSLuX3jwAL0kBwFnEajz1SK/ELkB1kxcruaWXKO/C5sQl8M37WZxSLuOmewfZDCOUBLgBBF5qx510TzlpBkCSCDUHJL3kVfIumETAU+89biqJgfebxL2qxZcsAFQORGQMuKQ65ZEo+ZjppVI31WkAIBkDcHTF9pIQOOs9JeOATQPQGwWgM2GaeOlHoNhTmLDPMqlqXtFNmfD6mURA7E1vSdOJe3lsgmkRAJUDI7fffLw+Uvb3PjJu6pYB0BEdXvEA8y8a/F8/NmdU2weZLNgGAKMAQNTtpFYRA2DkAoi7PdX4YwEAziyg6VyyBUBKCgEUtZ4PILftYgB8FnEDMHMBvOYDeCIAJvwA7k9SQx/b9mYnAMIc4JKMdlneS5fpJBjVwkWNAzoJklHgMRcAKbNQ/C/9oBbmBWBwic4Og8RNg0ydEapY6dMAioStAxapDJuSf5laOBwG+QwyOAFgody0n1SreUkg6aQFUwnqpQDikukZnZS5F0kByRDrtgKgoFrLC9THm4yXhqVwYdtUgjGoyeCmV5xe2CoTcfenGACQqdejUojR8S3bSeGyTWHbdIKhJkPZAKOWGzx6MuS1AMDMn7FlgiAJABwBgCkEC2oVdhiA1IJYOgh6yWRw7kyYFcfGARhBFoxSLUwCNZ2rSA1Ap6nES03ThIAIDI+AGjoVX/okWWw4eXvvMVXgDTUbBsyCSAsAqFUbej6IZ21Ey17v8S1v3S5Y9Pfog27syT9Ebzkxa6KXG1IH9s6oRcGj2yzchgEwK9fQmlAbVzevB+HS3eaDWrf8lewiWZXEJi5Arzg/bd6DavjxgF5zBsQBxCJAAIBu0EoiZlkY99Tb09PbDfMnRHSE1QBQb2fW12/+PT09MX85+UEygG4JRYBICBj0urg9cX6Ub14s2N0b6kApJAL8E6BJZFC7bjelbc9v6R0akQgQAaCbtAtA67Zs+w73EfVWP3tAu/Dol23D4OQbSAgsyrfdnslbXbEIEPKAIA0iat+/ZAPvR9JHoY7/lZfm/zE7z9i/FsU+cERtvIJgZ6wdDzBS5yOAVbiFd7Nw6Pcxp2qKhDl7gAl4l0WbjumtdxEHEPOAlC2YwPVlwRmGxH674qlC9n2YQL6DPWC27OELkQwgCCAshphjLJaWOcdxubAc6iiTW+3kYzirpc4fIYw3k2VuftJsww4xWwQQnhEBzCExazGnwvVhfs2eY+rnHavMl9QJPIz3FjCnpH5pyHmm2IbaGG16gJE+yuaf5XLQ9Y/7+fzX/F67tlKH+UDFAEgOFdJHEP3WrrV73PSvnz8X6NZhjtBHhxDbBRAd5mTPcvpnGCNJnRUN7O9XXaWB6YPCBmTatvowewy1bQDhcV6YusUAcD2Dqxzm8khsP6q+TtXPvj9uGwEIc45Lw/YBmFbegebCkS11rrjKfyC7qreI218DQEQAbV2EtF1u++OqGVbzlRr21wFgmG4VLaMrI5yrz5Fl/XIniK6M1LC/FoAoE5a6ajQB7OvcArbex4kuZbmmsTMA8aUxVKBmfLUL6gJiW6W3puI7aaieBTUB/CE3+7Jqwvg1ZOtiEk+f+9AuujUnsAzahAeQS83hVNe26YvUUBeW5E4u03afXlMDuwQQXmxFVZZ3RBG4JW0jCTGg1c+BuIdBAQME9dpSeDMbB100wu5oFAg7JwpwO8sAQVuXIjn3511g06Ml2AUAmPZwHJ3+wh6WbC1cW4JK2M1pHNYkoNVLf1Dfudj1BoNa02HL1vdBUB0CWg370X7YX4+AJm6/q++N1CCgife/vkfSFyag/b+wP5o6gXYAwD3zf/oKdRsAzL20P75C3QIARB2Q2D8CZuMAvP0Z//P2E1DTAMCe1H+FNSFoFoApuL7VjkCBNKDxJ4C6CdAWeqlyOcC5RKjxB4BdW0lQ2IF1q2v+IOACYLr1l3h8H3oGhQ7sth0EGq8DIAmJKv+cBJIxwe7zjgQabwa0pQCwCwEAvd0g0DhLgNpTgOJ9or6UJQbIeVhIa9cBoii1C52j/hDL6QIanwOA2vrpEBVt+BlAyioynwtoLTtAC+JyuYDGNQT0v4D9nGdGqwNwv4gDRKeGpQMA+7cKVFYLAOkA0P7OAvOGE1c2gC+TAuOSCkoG8IUiILo70QAA+FUA8Nye0ThSwFeJAK5xQKueAtwvYz9PEqgIAH6VKiiphYBUAF8qBXBdItWqT4RyAIz9L6wb787Qos8PsqApE0BODjy+mE5Pz7Gcnk4/L9qncPE5PSWffyycBbXqZRD78dj4UyJYi+lxq13/6X8m/flsF6CGAVzQ1sdKTNvzgs/s52MEQsNAdQBUHTjNmh/IRTvmH5/mfj7dA9VrQa3yKIi22n96ftGO/YUybgVAof2YQAuJYFxs/+m0DQAX51U0aE5K+CcuGAIwGwEwLbG/hSAocwAsLQAoV6BxFyh1QBKDsgFQc6HxjgF8nlfxwH51AGYFoesAWQDG43GHCP5Fkgdc0HVAFdsqATBNakm4Xg4Yrzurq9loMOimZDAYzWarznobieNSAPFAKB0ANRco74IS/cedFba8u00Gs6vOumwUKOM/pecCpjwAzGywRIPzzwKt152r7aYzFFZrkRgY07NBmQCox0eVVGLn+RmA0/gEQmfMlwZJAMJgPUA2ALSlFs+3vzMTsj6SWYeDQJKAolFQYg5gp4PjvGrsPGcutL6qY33kB9lYyJuMYvzHzGRQMoDUisjF9Pw8ZX52NtyZdaXIqLN9Pszir54DqwJgkkAYB5/hetB5sDIxzS4JdQZdaTK4ygwpF9HHR2tCF9kVMfkAUEaJi8/pdPp5kbMsJ9P8fAT+otwF/vjpRQY+RwqoHAJ8e4PrUVe6DDpc+yLQlAyA54DMVbcRmVWsl4NDMqZsAKDy3tB60G1KqjkBxxjAAcB0K+6NdLoNylXFXZHKEcABoOIG+VW3UZlV2xxHpnwA1dJgw/bjoqBSCgRNAKhyUPSqOxyNGrR+NNxKgM8BeADA7S5w9dK9s0Bj9r8srGX3pTwKDD4H4AGw3QU63UPgWLfLl2bsH64sy/FWR1cSHYALANxynH3cHS6cCX7PathMAOC2Jw4oHQ1tTgfgAmBueSSiP/cJHwHVTBoIb6zjtgflNQCPA/ABCGqBfmkBcBgeh2+iFsLRhUPgblhWDkCuGoAfQOmluaDbX5ZO4ITyE2DQsKMF0TWQFQC8AExUHATrSNNFoCiQ7QMLBmynOABcs0kAZvGDMVeMq+I8MJTu/0lozQpHAE4H4AYACu/1zNLKrqSNhsNR9EQ2klwHhQmA035uAMVpYJDuLutOkg+8rJCVHlwKTkbxjQBCAMI0YJcCiAg42kAKgqWVsb+7zp8DuGbzAMKnCNqlAKKUdYvqO8HLoRfSZNPqOjcBcgeAEACYf71tkNdrljaqlQleBlFDzoJ9YS3JfhEAYRqwcssAqm5Ht4Hi1lIcwUt3icJ0ks4nA1n2CwEwc5+iNMtk7lB3By3FRsTh4M6LmvAOh+WrAsL2iwHIJZBdCrubRPpPlqPukHvoI72P58BblsbE7RcEkEtgkLVBiyxwLHDHMyK8dFeLiB7OfofZ/2RSgF3DflEAZs6z1PI2wg5B3IsOWqwGwwoQ8HsOl54Vm4/utq2LhfexBe0XBhARAMxyQJ7cgVviBki7G3XLIODXRncLZCXU7nJjp5Ou/4TtFwdgZp8XnLsgOsQIiEH+U9G15WoU2JqQGIa/jFZ3C89/Tyyelp86Zun6X9z+GgBM4KYTQf46CHZpEtAhBAuBxfLu7u5wFAr+cbkA3sR/iLxF/OV6VZA5B+NU+Newvw4AE6YfeTAuTumUG0QYnKSrb28dh3nVsbySgaOTcn8XmrsBQMLATq8J5LnBaAkmLIR8wSjA8rBk2Oywo5+F6thfE0AcBqDKvliQ4ADj5ynxfcILEmXZ7thvpvvruL8EAHEYuPZWH4iz/AqHOwp62kk63QmenRzkxy1D5YqNfrem/bUBxGFA4mD73jC2cDBarZbL5XX0ZXP4x9Vq5Nu+tU7oMMnf8mqrXx9A7ARxHIwrrokPX4bUj9XKxMH6N+39tbtfDgCSCWIEjW2QRuN//LhtAM09AWBCj36S+O91Ixsj0RmZ2HwEpKguBwB2AsQ8Zr8jf2fkijHfBZIUlwUgiYPoazFWchFc+dWfnXybgTS1ZQGA/neIusxD5eUhGATmJ49Y94Mf7p0HMAhCN+hIyQUj/+B40vmuTPNlAgi1op6yD+Dv+oeFB7OO/pt6dr9k8+UCiBB4BMHEfxB+jePig9nhmvm2jiDzQ6kqa1C2+JGAmC8eEfODwVWH/doGF2DzpasrH0DAAAD6u0HcPjTWV4eVKQx84yHbhBf4PvwaAEI38NzUt2JgCqvZYLD1xtAY2878b2PWNwcgYpD94hHsDHA59m+OzTCLWPAvs9VqvLTTpjdsfaMAAgZZR4jNwtIn3z3u/5b7LgQatb5pAMQRir9uvFhwzzdtfCsAIgj+V81XpeAi3/bAf5qXVgCQePAxgOCreHKjAiH/ddiW7S0DoLwBhiRYoV9tUVoHwPpEXEHuTnYJYC9EAVAAFAAFQAFQABQABUAB+LYAwDcXBUABUAAUAAVAAVAAFAAFQAFQABQABUABUAAUAAXgu8n/AJ+XZ/3LWwVbAAAAAElFTkSuQmCC';
+const PW_KEY = 'nueva-bna-plus-sim-pw', PW_DEFAULT = '12qdz7fjwln';
+let pwMem = null;
+// Hash simple (no criptográfico): es una traba didáctica, no protege datos reales.
+const pwHash = str => {
+  str = 'bna-sim:' + str;
+  let h1 = 0xdeadbeef ^ 0x5bd1, h2 = 0x41c6ce57 ^ 0x5bd1;
+  for(let i = 0, ch; i < str.length; i++){ ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+};
+const getPw = () => { try{ return localStorage.getItem(PW_KEY) || pwMem || PW_DEFAULT; }catch(e){ return pwMem || PW_DEFAULT; } };
+const setPw = h => { pwMem = h === PW_DEFAULT ? null : h; try{ if(h === PW_DEFAULT) localStorage.removeItem(PW_KEY); else localStorage.setItem(PW_KEY, h); }catch(e){} };
+
+function showPassword(){
+  const pf = (id, label) => `<div><label class="lbl" for="${id}">${label}</label><input id="${id}" type="password" class="inp" autocomplete="off" autocapitalize="none" spellcheck="false"></div>`;
+  setSheet('Contraseña de acceso', `
+    <form id="f" class="stack" novalidate>
+      <div class="callout">Es solo una traba didáctica para la clase: no protege datos reales.</div>
+      ${pf('pOld','Contraseña actual *')}
+      ${pf('pNew','Nueva contraseña *')}
+      ${pf('pNew2','Repetí la nueva contraseña *')}
+      <p id="err" class="err" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Guardar contraseña</button>
+      <button id="pRes" class="btn btn-ghost" type="button">Volver a la contraseña original</button>
+    </form>`, false, {back:showSecret});
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const o = $('#pOld').value, n = $('#pNew').value, n2 = $('#pNew2').value;
+    if(pwHash(o) !== getPw()) return setErr('La contraseña actual no es correcta.');
+    if(n.length < 4) return setErr('La nueva contraseña debe tener al menos 4 caracteres.');
+    if(n.length > 40) return setErr('La nueva contraseña es demasiado larga (máximo 40).');
+    if(n !== n2) return setErr('Las dos contraseñas nuevas no coinciden.');
+    setPw(pwHash(n)); toast('Contraseña cambiada.'); showSecret();
+  };
+  $('#pRes').onclick = () => {
+    if(!confirm('¿Volver a la contraseña original?')) return;
+    setPw(PW_DEFAULT); toast('Contraseña original restaurada.'); showSecret();
+  };
+}
+
+/* ---------- Instalar como app ---------- */
+let installEv = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
+window.addEventListener('appinstalled', () => { installEv = null; toast('App instalada.'); });
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+function showInstall(){
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let body;
+  if(isStandalone()) body = '<div class="callout">Ya estás usando la app instalada.</div>';
+  else if(installEv) body = '<button id="iGo" class="btn btn-orange">Instalar ahora</button>';
+  else if(ios) body = '<div class="callout">En iPhone o iPad, abrila con <b>Safari</b>, tocá el botón <b>Compartir</b> y elegí <b>Agregar a inicio</b>.</div>';
+  else body = '<div class="callout">En Android, abrila con <b>Chrome</b>, tocá el menú <b>⋮</b> y elegí <b>Instalar app</b> (o <b>Agregar a la pantalla principal</b>).</div><p class="hint">Si la opción no aparece, la página tiene que estar abierta desde una dirección https:// (por ejemplo GitHub Pages) y no desde un archivo del teléfono.</p>';
+  setSheet('Instalar app', `<div class="stack">${body}<button id="vh" class="btn btn-ghost">Volver</button></div>`, false, {back:showMore});
+  $('#vh').onclick = showMore;
+  const g = $('#iGo');
+  if(g) g.onclick = async () => { try{ installEv.prompt(); await installEv.userChoice; }catch(e){} installEv = null; showMore(); };
+}
+
+/* ---------- Menú "Más" ---------- */
+function showMore(){
+  setSheet('Más', `
+    <div class="stack">
+      <button id="mOut" class="opt"><span class="ic">${icon('logout')}</span><span><b class="block" style="color:var(--navy)">Cerrar sesión</b><span class="hint block" style="margin-top:2px">Volvé a la pantalla de ingreso.</span></span></button>
+      <button id="mInst" class="opt"><span class="ic">${icon('down')}</span><span><b class="block" style="color:var(--navy)">Instalar app</b><span class="hint block" style="margin-top:2px">Agregala a la pantalla de inicio del teléfono.</span></span></button>
+      <button id="mInfo" class="opt"><span class="ic">${icon('info')}</span><span><b class="block" style="color:var(--navy)">Acerca de este simulador</b><span class="hint block" style="margin-top:2px">Qué es y qué no es esta app.</span></span></button>
+    </div>`, false);
+  $('#mOut').onclick = () => lock();
+  $('#mInst').onclick = showInstall;
+  $('#mInfo').onclick = () => {
+    setSheet('Acerca de este simulador', `
+      <div class="stack">
+        <div class="callout">Nueva BNA+ es un simulador educativo. El dinero, los nombres, los CUIT/CUIL, los CBU/CVU y los comprobantes son ficticios. No se conecta con ningún banco y funciona sin internet.</div>
+        <p class="hint">Regla de oro: nunca ingreses tu contraseña real ni datos de tu banco en una app o página que no sea la oficial.</p>
+        <button id="vh" class="btn btn-ghost">Volver</button>
+      </div>`, false, {back:showMore});
+    $('#vh').onclick = showMore;
+  };
+}
+
+/* ---------- Eventos ---------- */
+const TILES_W = [['transfer','Transferir','out'],['ingresar','Ingresar dinero','down'],['loan','Préstamos','bank'],['pay','Pagar servicios','card'],
+                 ['na','Extraer efectivo','cash'],['na','Mis inversiones','chart'],['na','QR transporte','bus'],['na','Más opciones','plus']];
+const TILES_B = [['na','Compra venta USD','swap'],['na','Plazo fijo','cal'],['loan','Préstamos','bank'],['na','Turnos online','cal']];
+const tileHtml = ([act,label,ic]) => `<button class="tile" data-act="${act}">${icon(ic, 28)}<span>${esc(label)}</span></button>`;
+$('#tilesW').innerHTML = TILES_W.map(tileHtml).join('');
+$('#tilesB').innerHTML = TILES_B.map(tileHtml).join('');
+const NA = 'Esta opción no está disponible en la simulación.';
+function runAct(act){
+  if(act === 'transfer') openTransfers();
+  else if(act === 'ingresar') go('Ingresar dinero', showIngresar);
+  else if(act === 'loan') go('Pedir un préstamo', showLoan);
+  else if(act === 'pay') go('Pagar', () => showPay());
+  else toast(NA);
+}
+['#tilesW','#tilesB'].forEach(id => $(id).onclick = e => { const b = e.target.closest('.tile'); if(b) runAct(b.dataset.act); });
+
+let curTab = 'W', tabRev = 0;
+function applyTab(t){
+  curTab = t;
+  const w = t === 'W';
+  $('#viewW').hidden = !w; $('#viewB').hidden = w;
+  $('#tabW').classList.toggle('on', w); $('#tabB').classList.toggle('on', !w);
+  $('#tabW').setAttribute('aria-selected', w); $('#tabB').setAttribute('aria-selected', !w);
+  $('#nHome').classList.toggle('on', w); $('#nCards').classList.toggle('on', !w);
+  $('#nAct').classList.remove('on');
+}
+function setTab(t){
+  if(t === curTab) return;
+  applyTab(t);
+  const rev = ++tabRev;
+  $('#viewW').hidden = true; $('#viewB').hidden = true; $('#tabLoad').hidden = false;
+  setTimeout(() => { if(rev !== tabRev) return; $('#tabLoad').hidden = true; $('#view' + t).hidden = false; }, LOAD_MS);
+}
+$('#tabW').onclick = () => setTab('W');
+$('#tabB').onclick = () => setTab('B');
+$('#nHome').onclick = () => { setTab('W'); window.scrollTo({top:0, behavior:'smooth'}); };
+$('#nCards').onclick = () => { setTab('B'); window.scrollTo({top:0, behavior:'smooth'}); };
+$('#nAct').onclick = () => go('Actividad', () => showActivity());
+$('#nMore').onclick = showMore;
+$('#nQr').onclick = () => go('Pagar', () => showPay());
+$('#menuBtn').onclick = showMore;
+$('#bellBtn').onclick = () => toast('No tenés notificaciones nuevas.');
+$('#benBtn').onclick = () => toast(NA);
+
+/* Carrusel de cuentas: se desliza y la cuenta visible pasa a ser la activa */
+const sc = $('#acctScroll');
+function renderAccts(){ sc.innerHTML = ACCS.map(a => `
+  <article class="acct" data-acc="${a.id}" aria-label="Cuenta ${esc(a.label)}">
+    <span class="pill">${esc(a.label)}</span>
+    <p class="bal" data-bal="${a.id}" style="margin-top:10px"></p>
+    <div class="flex items-center justify-between" style="margin-top:6px">
+      <p class="hint" style="margin:0">Alias: ${esc(a.alias)}</p>
+      <button class="share" data-share="${a.id}">${icon('share', 16)}Compartir</button>
+    </div>
+  </article>`).join(''); }
+renderAccts();
+$('#dots').innerHTML = ACCS.map((a,i) => `<button role="tab" aria-label="Cuenta ${i+1}: ${esc(a.label)}" data-i="${i}"></button>`).join('');
+function goTo(i){ const c = sc.querySelectorAll('.acct')[i]; sc.scrollTo({left:c.offsetLeft - 16, behavior:'smooth'}); }
+let raf;
+sc.addEventListener('scroll', () => {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const cards = sc.querySelectorAll('.acct');
+    const step = cards[1].offsetLeft - cards[0].offsetLeft;
+    const i = Math.max(0, Math.min(ACCS.length - 1, Math.round(sc.scrollLeft / step)));
+    if(ACCS[i].id !== activeId){ activeId = ACCS[i].id; renderHome(); }
+  });
+}, {passive:true});
+$('#dots').onclick = e => { const b = e.target.closest('button'); if(b) goTo(+b.dataset.i); };
+sc.onclick = e => { const b = e.target.closest('[data-share]'); if(b){ const id = b.dataset.share; go('Compartir cuenta', () => showShare(id)); } };
+$('#refreshBtn').onclick = () => { renderHome(); toast('Saldos actualizados.'); };
+$('#refreshBtn').innerHTML = icon('refresh', 20);
+$('#icUser').innerHTML = `<img class="hav" src="${FROG}" alt="">`;
+
+$('#menuBtn').innerHTML = icon('menu', 26);
+$('#bellBtn').innerHTML = icon('bell', 24);
+$('#nIcHome').innerHTML = icon('home', 22);
+$('#nIcCards').innerHTML = icon('card', 22);
+$('#nIcAct').innerHTML = icon('history', 22);
+$('#nIcMore').innerHTML = icon('menu', 22);
+$('#nQr').innerHTML = icon('qr', 34);
+$('#trophy').innerHTML = icon('trophy', 52);
+$('#sheetBack').innerHTML = icon('back');
+$('#receiptBack').innerHTML = icon('back');
+
+$('#sheetBack').onclick = () => { if(sheetBackFn) sheetBackFn(); else closeSheet(); };
+$('#sheetKebab').innerHTML = icon('kebab', 22);
+$('#sheetKebab').onclick = () => toast(NA);
+$('#receiptBack').onclick = closeReceipt;
+$('#eye').onclick = () => { hidden = !hidden; renderHome(); };
+$('#history').onclick = e => {
+  const b = e.target.closest('.mv');
+  if(b) showReceipt(b.dataset.id);
+};
+$('#reset').onclick = () => {
+  if(confirm('¿Reiniciar la simulación? Los saldos vuelven a $30.700,00 y $4.280,00, y se borra el historial.')){
+    state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
+  }
+};
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if($('#shareSheet')) return closeShare();
+  if(!receipt.hidden) closeReceipt(); else if(!sheet.hidden) closeSheet();
+});
+
+/* Acceso secreto: tocar 3 veces seguidas (o mantener presionado) la franja invisible al final de la pantalla principal */
+{
+  const sec = $('#secret'); let taps = [], lp;
+  const open = () => { taps = []; go('Ajustes del simulador', showSecret, {ms:600}); };
+  sec.onclick = () => { const n = Date.now(); taps = taps.filter(t => n - t < 1500); taps.push(n); if(taps.length >= 3) open(); };
+  sec.onpointerdown = () => { lp = setTimeout(open, 900); };
+  ['onpointerup','onpointerleave','onpointercancel'].forEach(k => sec[k] = () => clearTimeout(lp));
+}
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+/* ---------- Sesión y vuelta a la misma ventana ---------- */
+const SS = {get:k => { try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set:(k,v) => { try{ sessionStorage.setItem(k,v); }catch(e){} }, del:k => { try{ sessionStorage.removeItem(k); }catch(e){} }};
+let lastRc = null;
+if(!Array.isArray(state.notes)) state.notes = [];
+function sheetKey(){
+  const b = sheetBody;
+  if(b.querySelector('.spin')) return '';
+  return b.querySelector('#newTr') ? 'transfers' : b.querySelector('#dest') ? 'newtransfer' : b.querySelector('#ok') ? 'confirm' : b.querySelector('#okComp') ? 'success'
+    : b.querySelector('#actList') ? 'activity' : b.querySelector('#sMe') ? 'secret' : b.querySelector('#nNew') ? 'notes' : 'other';
+}
+function screenKey(){
+  if(!$('#login').hidden) return 'login';
+  if(!receipt.hidden) return $('#receiptBody .spin') ? '' : 'receipt';
+  if(!sheet.hidden){ const k = sheetKey(); return k === 'notes' ? 'secret' : k; }
+  return curTab === 'W' ? 'home' : 'bank';
+}
+function snapUi(){
+  if(!$('#login').hidden) return;
+  SS.set('bna-ui', JSON.stringify({tab:curTab, acc:activeId, y:Math.round(scrollY), sheet:sheet.hidden ? null : sheetKey(), rc:receipt.hidden ? null : lastRc}));
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') snapUi(); });
+addEventListener('pagehide', snapUi);
+function restoreUi(){
+  let u = null; try{ u = JSON.parse(SS.get('bna-ui') || 'null'); }catch(e){}
+  if(!u) return;
+  if(u.acc && u.acc !== activeId){
+    activeId = u.acc; renderHome();
+    requestAnimationFrame(() => { const c = sc.querySelectorAll('.acct')[ACCS.findIndex(a => a.id === u.acc)]; if(c) sc.scrollTo({left:c.offsetLeft - 16}); });
+  }
+  if(u.tab && u.tab !== curTab) applyTab(u.tab);
+  setTimeout(() => scrollTo(0, u.y || 0), 60);
+  const k = u.sheet;
+  if(k === 'activity') showActivity();
+  else if(k === 'transfers' || k === 'newtransfer' || k === 'confirm') showTransfers('t');
+  else if(k === 'secret') showSecret(); else if(k === 'notes') showNotesAdmin();
+  if(u.rc) showReceipt(u.rc);
+}
+
+/* ---------- Notificaciones (banner superior) ---------- */
+const notifs = $('#notifs');
+let dis = new Set(); try{ dis = new Set(JSON.parse(SS.get('bna-dis') || '[]')); }catch(e){}
+const saveDis = () => SS.set('bna-dis', JSON.stringify([...dis]));
+const dropNote = el => { if(el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 290); };
+function notify(text, o={}){
+  const kind = o.kind || 'err', closable = o.closable !== false, ms = o.ms === undefined ? 5500 : o.ms;
+  const el = document.createElement('div'); el.className = 'nt ' + kind; el.setAttribute('role', 'alert');
+  el.innerHTML = `<span class="ni">${icon(kind === 'err' ? 'x' : 'info', 14)}</span><span class="nt-t">${esc(text)}</span>${closable ? `<button class="nx" aria-label="Cerrar">${icon('x', 16)}</button>` : ''}`;
+  if(closable) el.querySelector('.nx').onclick = () => { dropNote(el); if(o.id){ dis.add(o.id); saveDis(); } };
+  notifs.appendChild(el);
+  if(ms) setTimeout(() => dropNote(el), ms);
+  return el;
+}
+const SCREENS = [['all','Todas las ventanas'],['login','Inicio de sesión'],['home','Inicio (Tu billetera)'],['bank','Tu banco'],['transfers','Transferencias (lista)'],['newtransfer','Nueva transferencia'],['confirm','Confirmar'],['success','Operación exitosa'],['receipt','Comprobante'],['activity','Actividad'],['secret','Ajustes secretos']];
+function refreshNotes(){
+  const key = screenKey(), all = state.notes.filter(n => n.on !== false && n.text);
+  const want = all.filter(n => (n.screen === 'all' || n.screen === key) && !dis.has(n.id));
+  const ids = new Set(want.map(n => n.id)), sig = n => n.text + '|' + (n.closable !== false);
+  notifs.querySelectorAll('[data-nid]:not(.out)').forEach(el => { const n = want.find(x => x.id === el.dataset.nid); if(!n || el.dataset.sig !== sig(n)) dropNote(el); });
+  want.forEach(n => {
+    if(notifs.querySelector(`[data-nid="${n.id}"]:not(.out)`)) return;
+    const el = notify(n.text, {kind:'info', closable:n.closable !== false, ms:0, id:n.id}); el.dataset.nid = n.id; el.dataset.sig = sig(n);
+  });
+  document.querySelectorAll('.bd').forEach(b => { b.textContent = all.length; b.hidden = !all.length; });
+}
+let rnRaf; const queueNotes = () => { cancelAnimationFrame(rnRaf); rnRaf = requestAnimationFrame(refreshNotes); };
+{
+  const mo = new MutationObserver(queueNotes);
+  [sheetBody, $('#receiptBody')].forEach(e => mo.observe(e, {childList:true}));
+  [sheet, receipt, $('#login'), $('#viewW'), $('#viewB')].forEach(e => mo.observe(e, {attributes:true, attributeFilter:['hidden']}));
+}
+['#bellBtn','#miniBell'].forEach(id => { $(id).innerHTML = icon('bell', 22) + '<span class="bd" hidden></span>'; });
+$('#bellBtn').onclick = $('#miniBell').onclick = () => {
+  const had = dis.size; dis.clear(); saveDis(); refreshNotes();
+  if(!state.notes.some(n => n.on !== false && n.text)) toast('No tenés notificaciones nuevas.'); else if(!had) toast('Estos son tus avisos.');
+};
+
+/* Cabecera compacta y animaciones al hacer scroll */
+$('#miniAv').innerHTML = `<img class="hav" src="${FROG}" alt="">`;
+$('#miniEye').innerHTML = icon('eye', 20); $('#miniEye').onclick = () => $('#eye').click();
+{
+  let on = false;
+  addEventListener('scroll', () => {
+    const v = scrollY > 150;
+    if(v !== on){ on = v; $('#mini').classList.toggle('show', v); if(v) $('#miniName').textContent = state.profile.name; }
+  }, {passive:true});
+}
+const PROMOS = [['p1','card','¡Sacá tu tarjeta de crédito ahora!','Empezá a aprovechar beneficios al instante'],['p2','cash','Contratá tus seguros 100% online','Cotizá ahora'],['p3','chart','Invertí desde $1.000','Conocé más']];
+$('#homeMore').innerHTML = `
+  <section class="viaja rv"><div style="flex:1"><h3>Solicitá tu préstamo Viajá+</h3><p>Financiá servicios turísticos y viajes de egresados en Argentina.</p><button class="chipo" data-na>Conocé más</button></div><div class="vi">${icon('bus', 36)}</div></section>
+  <h2 class="sec-title rv">Conocé más</h2>
+  <div class="promos rv">${PROMOS.map(([c,ic,l,b]) => `<button class="promo ${c}" data-na><span class="pi">${icon(ic, 64)}</span><span class="lb">${esc(l)}</span><span class="pl">${esc(b)}</span></button>`).join('')}</div>
+  <h2 class="sec-title rv">Próximos vencimientos</h2>
+  <div class="rowc rv"><span class="bi">${icon('cal', 22)}</span><span><b>Adherite al pago de servicios</b><span class="t">No se registran próximos vencimientos de impuestos y/o servicios</span></span></div>
+  <h2 class="sec-title rv">Beneficios exclusivos</h2>
+  <div class="rowc rv"><span class="bk"><span>SEMANA</span><span>MODO</span></span><span><b>TODOS LOS DÍAS, UN BENEFICIO</b><span class="t">Disfrutá de los mejores beneficios</span></span></div>`;
+$('#homeMore').onclick = e => { if(e.target.closest('[data-na]')) toast(NA); };
+{
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12}) : null;
+  document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+}
+
+/* ---------- Actividad ---------- */
+Object.assign(ICONS, {filter:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>', chev:'<path d="M9 6l6 6-6 6"/>'});
+let actFilter = 'all';
+const ACT_KINDS = {all:null, out:['transfer_out'], in:['transfer_in','loan'], pay:['payment','loan_payment']};
+function showActivity(open){
+  const ks = ACT_KINDS[actFilter], list = state.moves.filter(m => !ks || ks.includes(m.kind));
+  const chips = [['all','Todas'],['out','Enviadas'],['in','Recibidas'],['pay','Pagos']].map(([k,t]) => `<button class="chip ${k === actFilter ? 'on' : ''}" data-f="${k}">${t}</button>`).join('');
+  setSheet('Actividad', `
+    <div class="actbar"><button id="aFil">${icon('filter', 18)}Filtrar</button><button id="aCal" aria-label="Fechas">${icon('cal', 20)}</button></div>
+    <div id="aChips" class="achips" ${open ? '' : 'hidden'}>${chips}</div>
+    <h2 class="sec-title" style="padding-top:10px">Listado de transacciones</h2>
+    <div id="actList">${list.map((m,i) => `
+      <button class="ai" data-id="${esc(m.id)}" style="animation-delay:${Math.min(i,10) * 45}ms">
+        <span class="tx"><p>Actividad: ${esc(m.title)}</p><p>Referencia: ${esc(m.referencia || '')}</p><p>Fecha: ${esc(new Date(m.ts).toLocaleDateString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric'}))}</p><p>Monto: ${esc(money(Math.abs(m.amount)))}</p><p>Estado: <span class="st">Finalizada</span></p></span>${icon('chev', 20)}
+      </button>`).join('') || '<div class="empty">Todavía no hay transacciones.</div>'}</div>`, false);
+  $('#aFil').onclick = () => { const c = $('#aChips'); c.hidden = !c.hidden; };
+  $('#aCal').onclick = () => toast(NA);
+  $('#aChips').onclick = e => { const b = e.target.closest('[data-f]'); if(b){ actFilter = b.dataset.f; showActivity(true); } };
+  $('#actList').onclick = e => { const b = e.target.closest('.ai'); if(b) showReceipt(b.dataset.id); };
+}
+
+/* ---------- Ajustes secretos: saldo y mensajes ---------- */
+function showBalances(){
+  const fmt = c => (c / 100).toFixed(2).replace('.', ',');
+  setSheet('Dinero en cuenta', `<form id="f" class="stack" novalidate>
+    ${ACCS.map(a => fld('b_' + a.id, esc(a.label) + ' ($)', fmt(accState(a.id).balance))).join('')}
+    <p class="hint">Escribí el saldo, por ejemplo 30700 o 30.700,50.</p>
+    <p id="err" class="err" role="alert"></p>
+    <button class="btn btn-primary" type="submit">Guardar saldos</button></form>`, false, {back:showSecret});
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const vals = ACCS.map(a => { let v = $('#b_' + a.id).value.trim(); if(v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); else if(/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, ''); const n = parseFloat(v); return isFinite(n) && n >= 0 && n < 1e10 ? Math.round(n * 100) : null; });
+    if(vals.includes(null)) return setErr('Escribí un monto válido en cada cuenta.');
+    ACCS.forEach((a,i) => { accState(a.id).balance = vals[i]; });
+    save(); renderHome(); toast('Saldos actualizados.'); showSecret();
+  };
+}
+function showNotesAdmin(){
+  const nm = k => (SCREENS.find(x => x[0] === k) || [0,k])[1];
+  setSheet('Mensajes y notas', `
+    <button id="nNew" class="newtr">${icon('plus', 26)}<span>Nuevo mensaje</span></button>
+    <div style="background:#fff;flex:1 0 auto">${state.notes.map(n => `
+      <div class="ct" role="button" tabindex="0" data-id="${esc(n.id)}"><span class="av">${icon('bell', 20)}</span>
+        <span class="tx"><p class="nm">${esc(n.text.length > 60 ? n.text.slice(0,60) + '…' : n.text)}</p><p class="sm">${esc(nm(n.screen))} · ${n.closable === false ? 'Fija' : 'Se puede cerrar'}${n.on === false ? ' · Oculta' : ''}</p></span></div>`).join('')
+      || '<p class="hint" style="padding:20px;text-align:center">Todavía no hay mensajes. Escribí indicaciones para tus alumnos o tus propias notas.</p>'}</div>`, false, {back:showSecret});
+  $('#nNew').onclick = () => editNote();
+  sheetBody.querySelectorAll('.ct').forEach(el => el.onclick = () => editNote(el.dataset.id));
+}
+function editNote(id){
+  const isNew = !state.notes.some(n => n.id === id);
+  const n = isNew ? {id:uid(), text:'', screen:'home', closable:true, on:true} : state.notes.find(x => x.id === id);
+  setSheet(isNew ? 'Nuevo mensaje' : 'Editar mensaje', `<form id="f" class="stack" novalidate>
+    <div><label class="lbl" for="nTxt">Mensaje</label><textarea id="nTxt" class="inp" rows="4" style="resize:vertical" placeholder="Indicaciones, consejos, actividades o notas…">${esc(n.text)}</textarea></div>
+    <div><label class="lbl" for="nScr">¿En qué ventana aparece?</label><select id="nScr" class="inp">${SCREENS.map(([k,t]) => `<option value="${k}" ${k === n.screen ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <label class="tgl"><input id="nClo" type="checkbox" ${n.closable !== false ? 'checked' : ''}> Se puede cerrar con la X (si no, queda fijo hasta que lo quites acá)</label>
+    <label class="tgl"><input id="nOn" type="checkbox" ${n.on !== false ? 'checked' : ''}> Mostrar mensaje</label>
+    <p id="err" class="err" role="alert"></p>
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    ${isNew ? '' : '<button id="nDel" class="btn btn-ghost" type="button">Eliminar mensaje</button>'}</form>`, false, {back:showNotesAdmin});
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const t = $('#nTxt').value.trim(); if(!t) return setErr('Escribí el mensaje.');
+    Object.assign(n, {text:t, screen:$('#nScr').value, closable:$('#nClo').checked, on:$('#nOn').checked});
+    if(isNew) state.notes.push(n);
+    dis.delete(n.id); saveDis(); save(); toast('Mensaje guardado.'); showNotesAdmin();
+  };
+  if(!isNew) $('#nDel').onclick = () => { if(confirm('¿Eliminar este mensaje?')){ state.notes = state.notes.filter(x => x.id !== n.id); save(); showNotesAdmin(); } };
+}
+
+/* ---------- Inicio de sesión ---------- */
+function setInert(v){
+  ['#app','.nav'].forEach(sel => { const el = document.querySelector(sel); if(!el) return; if(v) el.setAttribute('inert',''); else el.removeAttribute('inert'); });
+}
+const lgUpd = () => { $('#lgGo').disabled = !$('#lgPw').value; };
+function lock(){
+  SS.del('bna-auth'); SS.del('bna-ui'); closeSheet(); closeReceipt(); closeShare();
+  $('#lgHi').textContent = '¡Hola! ' + (state.profile.name || 'Alumno').toUpperCase();
+  $('#lgPw').value = ''; $('#lgPw').type = 'password'; $('#lgErr').textContent = '';
+  $('#lgEye').innerHTML = icon('eye', 22);
+  $('#lgGo').textContent = 'Continuar'; lgUpd();
+  $('#login').hidden = false; setInert(true);
+  setTimeout(() => $('#lgPw').focus(), 80);
+}
+function unlock(){
+  SS.set('bna-auth','1'); setInert(false);
+  const lg = $('#login'); lg.classList.add('out');
+  setTimeout(() => { lg.hidden = true; lg.classList.remove('out'); }, 350);
+  renderHome(); window.scrollTo(0, 0);
+}
+$('#lgAv').src = FROG;
+$('#lgIcLock').innerHTML = icon('lock', 20);
+$('#lgIcBiz').innerHTML = icon('userplus', 20);
+$('#lgPw').oninput = () => { $('#lgErr').textContent = ''; lgUpd(); };
+$('#lgEye').onclick = () => {
+  const i = $('#lgPw'), show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  $('#lgEye').innerHTML = icon(show ? 'eyeoff' : 'eye', 22);
+  $('#lgEye').setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+};
+$('#lgForm').onsubmit = e => {
+  e.preventDefault();
+  const pw = $('#lgPw').value;
+  if(!pw || $('#lgGo').disabled) return;
+  $('#lgGo').disabled = true; $('#lgGo').innerHTML = '<span class="spin sm" aria-label="Ingresando"></span>';
+  setTimeout(() => {
+    if(pwHash(pw) === getPw()){ unlock(); return; }
+    $('#lgGo').textContent = 'Continuar'; lgUpd();
+    notify('No pudimos validar tu usuario y/o contraseña. Intentalo nuevamente');
+    $('#lgPw').focus(); $('#lgPw').select();
+  }, 800);
+};
+$('#lgForgot').onclick = () => {
+  if(confirm('En la simulación podés volver a la contraseña original. ¿Querés restaurarla?')){
+    setPw(PW_DEFAULT); $('#lgErr').textContent = ''; toast('Contraseña original restaurada.');
+  }
+};
+['#lgToken','#lgBiz','#lgContact','#lgTerms'].forEach(id => $(id).onclick = () => toast(NA));
+
+renderHome();
+if(SS.get('bna-auth') === '1'){ $('#login').hidden = true; setInert(false); restoreUi(); } else lock();
+})();
+</script>
+</body>
+</html>
