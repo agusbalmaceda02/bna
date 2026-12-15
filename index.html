@@ -11,13 +11,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BNA+ Sim">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Nueva BNA+</title>
+<title>Nueva BNA+ | Simulador educativo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --stamp-h: 0px;
+    --stamp-h: calc(28px + env(safe-area-inset-top, 0px));
     --sky:#38A6DF; --sky-d:#2A8FC8; --sky-dd:#1F78AD;
     --navy:#0B3A63; --blue-700:#1F78AD; --blue-600:#1F78AD; --blue-500:#2A8FC8;
     --blue-100:#E3F2FB; --blue-50:#EFF1F3; --ink:#1b2a3a; --muted:#5b6b7b; --line:#C9D6E2;
@@ -136,6 +136,7 @@
   @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 
   .ticket{position:relative;overflow:hidden;background:#fff;border:1.5px solid #DCE6FA;border-radius:20px;margin:16px;padding:22px 18px}
+  .wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:800;color:var(--sky-dd);opacity:.07;transform:rotate(-24deg);pointer-events:none;letter-spacing:.04em}
   .fine{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.4}
 
   #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:90;max-width:380px;width:calc(100% - 32px);background:var(--navy);color:#fff;font-weight:700;font-size:14px;padding:13px 16px;border-radius:14px;text-align:center}
@@ -319,7 +320,7 @@
 </head>
 <body>
 
-
+<div id="stamp" role="note">SIMULADOR EDUCATIVO: dinero y datos ficticios, no es una app real</div>
 
 <main id="app">
   <header class="top">
@@ -462,6 +463,7 @@ const ICONS = {
   trophy:'<path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 14v4M8 21h8"/>',
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   refresh:'<path d="M20 11a8 8 0 00-14-4M4 4v4h4M4 13a8 8 0 0014 4M20 20v-4h-4"/>',
   kebab:'<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
@@ -701,6 +703,7 @@ function showReceipt(id){
   $('#receiptTitle').textContent = 'Comprobante';
   $('#receiptBody').innerHTML = `
     <div class="ticket">
+      <div class="wm" aria-hidden="true">SIMULACIÓN</div>
       <div class="text-center" style="position:relative">
         <div class="okc" style="width:56px;height:56px;animation:none">${icon('check', 28)}</div>
         <p class="hint" style="margin-top:10px">${m.amount > 0 ? 'Recibiste' : 'Pagaste'}</p>
@@ -709,6 +712,7 @@ function showReceipt(id){
       <dl style="position:relative;margin-top:10px">
         ${rowsFor(m).map(([k,v]) => `<div class="row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
       </dl>
+      <p class="fine" style="position:relative">Comprobante ficticio con fines educativos. No tiene validez legal ni bancaria.</p>
     </div>
     <div class="px-4"><button id="rClose" class="btn btn-ghost">Cerrar</button></div>`;
   $('#rClose').onclick = closeReceipt;
@@ -952,6 +956,7 @@ function drawTransferReceipt(m){
   $('#receiptTitle').textContent = 'Transferencia Inmediata';
   $('#receiptBody').innerHTML = `
     <div class="rc">
+      <div class="wm" aria-hidden="true">SIMULACIÓN</div>
       <div class="rlogo">Nueva BNA<i>+</i></div>
       ${f('Operación', 'Transferencia Inmediata')}
       ${f('Monto', money(Math.abs(m.amount)))}
@@ -971,6 +976,7 @@ function drawTransferReceipt(m){
       ${f('Número de operación', m.op)}
       <div class="f"><small>Número de transacción</small><b class="hx">${esc(m.txid || '')}</b></div>
       ${f('Fecha', fmtNum(new Date(m.ts)))}
+      <p class="fine" style="position:relative">Comprobante ficticio con fines educativos. No tiene validez legal ni bancaria.</p>
     </div>
     <div class="footbar">
       <button id="rShare" class="ghostbtn">${icon('share', 18)}Compartir</button>
@@ -1024,6 +1030,7 @@ function receiptCanvas(m){
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   x.fillStyle = '#fff'; x.fillRect(0,0,W,H);
+  x.save(); x.translate(W/2, H/2); x.rotate(-0.42); x.globalAlpha = .07; x.fillStyle = '#1F78AD'; x.font = '800 120px ' + FONT; x.textAlign = 'center'; x.fillText('SIMULACIÓN', 0, 40); x.restore();
   x.textAlign = 'left';
   x.font = '800 56px ' + FONT; x.fillStyle = '#2A8FC8'; x.fillText('Nueva BNA', P, P + 60);
   const lw = x.measureText('Nueva BNA').width; x.fillStyle = '#F28A3C'; x.fillText('+', P + lw, P + 60);
@@ -1043,6 +1050,7 @@ function receiptCanvas(m){
     y += 86;
   });
   x.textAlign = 'center'; x.font = '500 22px ' + FONT; x.fillStyle = '#8996a3';
+  x.fillText('Comprobante ficticio con fines educativos.', W/2, H - 70); x.fillText('No tiene validez legal ni bancaria.', W/2, H - 38);
   return c;
 }
 const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
@@ -1316,6 +1324,7 @@ function showSecret(){
     <div class="stack">
       <div class="callout">Zona del docente: lo que guardes acá queda solo en este dispositivo.</div>
       <button id="sMe" class="opt"><span class="ic">${icon('user')}</span><span><b class="block" style="color:var(--navy)">Mi cuenta</b><span class="hint block" style="margin-top:2px">Nombre, CUIT/CUIL, banco, alias y CVU.</span></span></button>
+      <button id="sPhoto" class="opt"><span class="ic">${icon('camera')}</span><span><b class="block" style="color:var(--navy)">Foto de perfil</b><span class="hint block" style="margin-top:2px">${state.profile.photo ? 'Foto personalizada en el inicio de sesión.' : 'Subí una foto para el inicio de sesión.'}</span></span></button>
       <button id="sCt" class="opt"><span class="ic">${icon('plus')}</span><span><b class="block" style="color:var(--navy)">Contactos ficticios (${state.contacts.length})</b><span class="hint block" style="margin-top:2px">Pegá los datos y la app los ordena sola.</span></span></button>
       <button id="sPw" class="opt"><span class="ic">${icon('lock')}</span><span><b class="block" style="color:var(--navy)">Contraseña de acceso</b><span class="hint block" style="margin-top:2px">Cambiala o volvé a la original.</span></span></button>
       <button id="sBal" class="opt"><span class="ic">${icon('cash')}</span><span><b class="block" style="color:var(--navy)">Dinero en cuenta</b><span class="hint block" style="margin-top:2px">Cambiá el saldo de cada cuenta.</span></span></button>
@@ -1324,6 +1333,7 @@ function showSecret(){
       <button id="sDef" class="btn btn-ghost">Restaurar datos por defecto</button>
     </div>`, false);
   $('#sMe').onclick = showMyProfile;
+  $('#sPhoto').onclick = showPhoto;
   $('#sCt').onclick = showContactsAdmin;
   $('#sPw').onclick = showPassword;
   $('#sBal').onclick = showBalances; $('#sNote').onclick = showNotesAdmin; $('#sOut').onclick = () => lock();
@@ -1532,7 +1542,7 @@ function showMyProfile(){
       <button id="pDef" class="btn btn-ghost" type="button">Restaurar mis datos originales</button>
     </form>`, false, {back:showSecret});
   const gens = {pCuit:genCuit}; ACCS.forEach(a => gens['cv_' + a.id] = genCbu); wireGen(gens);
-  $('#pDef').onclick = () => { state.profile = DEF_PROFILE(); applyProfile(); save(); refreshAll(); toast('Datos originales restaurados.'); showSecret(); };
+  $('#pDef').onclick = () => { state.profile = Object.assign(DEF_PROFILE(), {photo:p.photo}); applyProfile(); save(); refreshAll(); toast('Datos originales restaurados.'); showSecret(); };
   $('#f').onsubmit = e => {
     e.preventDefault();
     const name = $('#pName').value.trim(), bank = $('#pBank').value.trim(), cuit = normCuit($('#pCuit').value), accs = {};
@@ -1550,8 +1560,57 @@ function showMyProfile(){
     const v = Object.values(accs);
     if(v[0].alias === v[1].alias || v[0].cvu === v[1].cvu) return setErr('Las dos cuentas necesitan alias y CVU distintos.');
     if(state.contacts.some(c => v.some(o => o.alias === c.alias || o.cvu === c.cbu))) return setErr('Un alias o CVU coincide con un contacto guardado. Cambialo en uno de los dos.');
-    state.profile = {name, cuit, bank, accs}; applyProfile(); save(); refreshAll(); toast('Datos de tu cuenta guardados.'); showSecret();
+    state.profile = {name, cuit, bank, accs, photo:p.photo}; applyProfile(); save(); refreshAll(); toast('Datos de tu cuenta guardados.'); showSecret();
   };
+}
+
+/* ---------- Foto de perfil (pantalla de inicio de sesión) ---------- */
+function applyAvatar(){
+  const img = $('#lgAv'); if(!img) return;
+  const ph = state.profile && state.profile.photo;
+  img.src = ph || FROG;
+  img.alt = ph ? 'Foto de perfil' : 'Foto de perfil: una ranita';
+}
+function resizePhoto(file, size = 256){
+  return new Promise((ok, fail) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try{
+        const w = im.naturalWidth, h = im.naturalHeight, m = Math.min(w, h);
+        const c = document.createElement('canvas'); c.width = c.height = size;
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, size, size);
+        x.drawImage(im, (w - m) / 2, (h - m) / 2, m, m, 0, 0, size, size);   // recorte cuadrado centrado
+        ok(c.toDataURL('image/jpeg', .85));
+      }catch(e){ fail(e); }
+      URL.revokeObjectURL(url);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); fail(new Error('img')); };
+    im.src = url;
+  });
+}
+function showPhoto(){
+  const has = () => !!state.profile.photo;
+  setSheet('Foto de perfil', `
+    <div class="stack" style="align-items:stretch">
+      <div class="callout">Esta foto aparece en la pantalla de inicio de sesión, en el lugar de la ranita. Queda solo en este dispositivo.</div>
+      <div style="display:flex;justify-content:center;padding:8px 0"><img id="phPrev" alt="" style="width:132px;height:132px;border-radius:50%;object-fit:cover;border:3px solid #DCE6FA"></div>
+      <input id="phFile" type="file" accept="image/*" hidden>
+      <button id="phPick" class="btn btn-primary" type="button">Elegir foto</button>
+      <button id="phDel" class="btn btn-ghost" type="button">Quitar foto (volver a la ranita)</button>
+    </div>`, false, {back:showSecret});
+  const prev = $('#phPrev'), file = $('#phFile'), del = $('#phDel');
+  const sync = () => { prev.src = state.profile.photo || FROG; del.hidden = !has(); };
+  sync();
+  $('#phPick').onclick = () => file.click();
+  file.onchange = async () => {
+    const f = file.files && file.files[0]; if(!f) return;
+    try{
+      state.profile.photo = await resizePhoto(f);
+      save(); applyAvatar(); sync(); toast('Foto de perfil guardada.');
+    }catch(e){ toast('No se pudo leer esa imagen. Probá con otra (JPG o PNG).'); }
+    file.value = '';
+  };
+  del.onclick = () => { delete state.profile.photo; save(); applyAvatar(); sync(); toast('Volvió la ranita.'); };
 }
 
 /* ---------- Contraseña de acceso ---------- */
@@ -1941,7 +2000,7 @@ function unlock(){
   setTimeout(() => { lg.hidden = true; lg.classList.remove('out'); }, 350);
   renderHome(); window.scrollTo(0, 0);
 }
-$('#lgAv').src = FROG;
+applyAvatar();
 $('#lgIcLock').innerHTML = icon('lock', 20);
 $('#lgIcBiz').innerHTML = icon('userplus', 20);
 $('#lgPw').oninput = () => { $('#lgErr').textContent = ''; lgUpd(); };
