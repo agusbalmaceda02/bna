@@ -709,7 +709,6 @@ function showReceipt(id){
       <dl style="position:relative;margin-top:10px">
         ${rowsFor(m).map(([k,v]) => `<div class="row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
       </dl>
-      <p class="fine" style="position:relative">Comprobante ficticio con fines educativos. No tiene validez legal ni bancaria.</p>
     </div>
     <div class="px-4"><button id="rClose" class="btn btn-ghost">Cerrar</button></div>`;
   $('#rClose').onclick = closeReceipt;
@@ -972,7 +971,6 @@ function drawTransferReceipt(m){
       ${f('Número de operación', m.op)}
       <div class="f"><small>Número de transacción</small><b class="hx">${esc(m.txid || '')}</b></div>
       ${f('Fecha', fmtNum(new Date(m.ts)))}
-      <p class="fine" style="position:relative">Comprobante ficticio con fines educativos. No tiene validez legal ni bancaria.</p>
     </div>
     <div class="footbar">
       <button id="rShare" class="ghostbtn">${icon('share', 18)}Compartir</button>
@@ -1045,7 +1043,6 @@ function receiptCanvas(m){
     y += 86;
   });
   x.textAlign = 'center'; x.font = '500 22px ' + FONT; x.fillStyle = '#8996a3';
-  x.fillText('Comprobante ficticio con fines educativos.', W/2, H - 70); x.fillText('No tiene validez legal ni bancaria.', W/2, H - 38);
   return c;
 }
 const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
