@@ -222,7 +222,7 @@
   /* Inicio de sesión */
   #login{position:fixed;top:var(--stamp-h);bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:55;background:#fff;display:flex;flex-direction:column;overflow-y:auto}
   #login[hidden]{display:none}
-  .lg-top{flex:none;height:210px;background:linear-gradient(180deg,#2D9CDB 0%,#7CC8EE 100%);display:flex;align-items:center;justify-content:center}
+  .lg-top{flex:none;overflow:hidden;height:210px;background:linear-gradient(180deg,#2D9CDB 0%,#7CC8EE 100%);display:flex;align-items:center;justify-content:center}
   .lg-logo{color:#fff;font-size:42px;font-weight:800;letter-spacing:-.03em}
   .lg-logo i{font-style:normal;color:var(--orange)}
   .lg-card{flex:1 0 auto;margin-top:-34px;background:#fff;border-radius:28px 28px 0 0;padding:26px 24px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
@@ -420,7 +420,7 @@
 </section>
 
 <section id="login" aria-label="Inicio de sesión" hidden>
-  <div class="lg-top"><div class="lg-logo">Nueva BNA<i>+</i></div></div>
+  <div class="lg-top"><div id="lgLogo" class="lg-logo">Nueva BNA<i>+</i></div></div>
   <form id="lgForm" class="lg-card" novalidate>
     <div class="lg-who"><img id="lgAv" class="lg-av" alt="Foto de perfil: una ranita"><p id="lgHi">¡Hola!</p></div>
     <div class="lg-field">
@@ -1333,6 +1333,7 @@ function showSecret(){
       <button id="sMe" class="opt"><span class="ic">${icon('user')}</span><span><b class="block" style="color:var(--navy)">Mi cuenta</b><span class="hint block" style="margin-top:2px">Nombre, CUIT/CUIL, banco, alias y CVU.</span></span></button>
       <button id="sPhoto" class="opt"><span class="ic">${icon('camera')}</span><span><b class="block" style="color:var(--navy)">Foto de perfil</b><span class="hint block" style="margin-top:2px">${state.profile.photo ? 'Foto personalizada en el inicio de sesión.' : 'Subí una foto para el inicio de sesión.'}</span></span></button>
       <button id="sAv" class="opt"><span class="ic">${icon('user')}</span><span><b class="block" style="color:var(--navy)">Avatar del saludo</b><span class="hint block" style="margin-top:2px">${state.avatar && state.avatar.src ? 'Imagen personalizada junto al "Hola".' : 'Cambiá la imagen que aparece junto al "Hola".'}</span></span></button>
+      <button id="sLg" class="opt"><span class="ic">${icon('image')}</span><span><b class="block" style="color:var(--navy)">Título del inicio de sesión</b><span class="hint block" style="margin-top:2px">${state.logo && state.logo.mode === 'image' ? 'Imagen personalizada en el inicio de sesión.' : state.logo ? 'Texto personalizado: ' + esc(state.logo.text) : 'Cambiá el texto o poné una imagen en vez de "Nueva BNA+".'}</span></span></button>
       <button id="sSplash" class="opt"><span class="ic">${icon('image')}</span><span><b class="block" style="color:var(--navy)">Pantalla de arranque</b><span class="hint block" style="margin-top:2px">${state.splash ? 'Imagen personalizada antes del inicio de sesión.' : 'Subí una imagen que se ve unos segundos al abrir la app.'}</span></span></button>
       <button id="sCt" class="opt"><span class="ic">${icon('plus')}</span><span><b class="block" style="color:var(--navy)">Contactos ficticios (${state.contacts.length})</b><span class="hint block" style="margin-top:2px">Pegá los datos y la app los ordena sola.</span></span></button>
       <button id="sPw" class="opt"><span class="ic">${icon('lock')}</span><span><b class="block" style="color:var(--navy)">Contraseña de acceso</b><span class="hint block" style="margin-top:2px">Cambiala o volvé a la original.</span></span></button>
@@ -1344,6 +1345,7 @@ function showSecret(){
   $('#sMe').onclick = showMyProfile;
   $('#sPhoto').onclick = showPhoto;
   $('#sAv').onclick = showAvatar;
+  $('#sLg').onclick = showLogoAdmin;
   $('#sSplash').onclick = showSplashAdmin;
   $('#sCt').onclick = showContactsAdmin;
   $('#sPw').onclick = showPassword;
@@ -1774,6 +1776,114 @@ function showPassword(){
   };
 }
 
+/* ---------- Título del inicio de sesión (texto o imagen) ---------- */
+const LG_DEFAULTS = {mode:'text', text:'Nueva BNA+', accent:true, fs:42, h:90, dx:0, dy:0};
+const lgCfg = () => Object.assign({}, LG_DEFAULTS, state.logo || {});
+function paintLogo(host, c){
+  host.innerHTML = '';
+  host.style.transform = (c.dx || c.dy) ? 'translate(' + c.dx + 'px,' + c.dy + 'px)' : '';
+  if(c.mode === 'image' && c.src){
+    const im = document.createElement('img');
+    im.src = c.src; im.alt = c.text || 'Logo';
+    im.style.cssText = 'display:block;width:auto;height:' + c.h + 'px;max-width:400px;object-fit:contain';
+    host.style.fontSize = '';
+    host.appendChild(im);
+  }else{
+    host.style.fontSize = c.fs + 'px';
+    host.innerHTML = c.accent ? esc(c.text).replace(/\+$/, '<i>+</i>') : esc(c.text);
+  }
+}
+const applyLoginLogo = () => paintLogo($('#lgLogo'), lgCfg());
+function resizeLogo(file, max = 640){
+  return new Promise((ok, fail) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try{
+        const w = im.naturalWidth, h = im.naturalHeight;
+        if(!w || !h) throw new Error('size');
+        const k = Math.min(1, max / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k);
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;      // conserva la proporción y la transparencia
+        cv.getContext('2d').drawImage(im, 0, 0, W, H);
+        let out = cv.toDataURL('image/webp', .92);
+        if(!out.startsWith('data:image/webp')) out = cv.toDataURL('image/png');
+        ok(out);
+      }catch(e){ fail(e); }
+      URL.revokeObjectURL(url);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); fail(new Error('img')); };
+    im.src = url;
+  });
+}
+function showLogoAdmin(){
+  const c = lgCfg();                                   // copia de trabajo: se aplica al tocar Guardar
+  const rng = (id, label) => `<div><div class="rnghead"><label class="lbl" for="${id}" style="margin:0">${label}</label><b id="${id}V"></b></div><input id="${id}" class="rng" type="range"></div>`;
+  setSheet('Título del inicio de sesión', `
+    <form id="f" class="stack" novalidate>
+      <div class="callout">Es el título que aparece arriba en la pantalla de inicio de sesión. Podés escribir tu propio texto o usar una imagen, y ajustarlo a tu medida. Queda solo en este dispositivo.</div>
+      <div class="lg-top" style="border-radius:18px"><div id="lgPrev" class="lg-logo"></div></div>
+      <div><p class="lbl">Qué mostrar</p>
+        <div class="chips" id="lgMode"><button type="button" class="chip" data-k="text">Texto</button><button type="button" class="chip" data-k="image">Imagen</button></div></div>
+      <div id="gText" class="stack" style="padding:0">
+        <div><label class="lbl" for="lgTxt">Texto del título</label><input id="lgTxt" class="inp" maxlength="30" autocomplete="off" placeholder="Nueva BNA+"></div>
+        <label class="tgl"><input id="lgAcc" type="checkbox"> Resaltar el "+" final en naranja</label>
+        ${rng('lgFs','Tamaño de letra')}
+      </div>
+      <div id="gImg" class="stack" style="padding:0">
+        <input id="lgFile" type="file" accept="image/*" hidden>
+        <button id="lgPick" class="btn btn-primary" type="button">Elegir imagen</button>
+        ${rng('lgH','Alto de la imagen')}
+      </div>
+      ${rng('lgDx','Mover a los costados')}
+      ${rng('lgDy','Mover arriba y abajo')}
+      <p class="hint" style="margin:0">Los cambios se aplican al tocar Guardar.</p>
+      <p id="err" class="err" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Guardar</button>
+      <button id="lgDef" class="btn btn-ghost" type="button">Volver al título original</button>
+    </form>`, false, {back:showSecret});
+
+  const setRange = (id, min, max, val) => { const r = $('#' + id); r.min = min; r.max = max; r.step = 1; r.value = val; };
+  const ranges = [['lgFs','fs',20,80,v => v + ' px'], ['lgH','h',30,200,v => v + ' px'], ['lgDx','dx',-120,120,v => v], ['lgDy','dy',-70,70,v => v]];
+  ranges.forEach(([id,k,mn,mx]) => setRange(id, mn, mx, c[k]));
+  $('#lgTxt').value = c.text; $('#lgAcc').checked = c.accent;
+  const draw = () => {
+    paintLogo($('#lgPrev'), c);
+    $('#gText').hidden = c.mode !== 'text'; $('#gImg').hidden = c.mode !== 'image';
+    ranges.forEach(([id,k,,,fmt]) => { $('#' + id + 'V').textContent = fmt(c[k]); });
+    $('#lgMode').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.k === c.mode));
+    $('#lgPick').textContent = c.src ? 'Cambiar imagen' : 'Elegir imagen';
+  };
+  ranges.forEach(([id,k]) => { $('#' + id).oninput = e => { c[k] = +e.target.value; draw(); }; });
+  $('#lgTxt').oninput = e => { c.text = e.target.value; draw(); };
+  $('#lgAcc').onchange = e => { c.accent = e.target.checked; draw(); };
+  $('#lgMode').onclick = e => { const b = e.target.closest('.chip'); if(b){ c.mode = b.dataset.k; setErr(''); draw(); } };
+  draw();
+
+  const file = $('#lgFile');
+  $('#lgPick').onclick = () => file.click();
+  file.onchange = async () => {
+    const f = file.files && file.files[0]; if(!f) return;
+    try{
+      c.src = await resizeLogo(f); c.mode = 'image'; c.h = 90; c.dx = 0; c.dy = 0;
+      ranges.forEach(([id,k,mn,mx]) => setRange(id, mn, mx, c[k]));
+      draw(); setErr(''); toast('Imagen cargada. Ajustala y tocá Guardar.');
+    }catch(e){ toast('No se pudo leer esa imagen. Probá con otra (JPG o PNG).'); }
+    file.value = '';
+  };
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    if(c.mode === 'image' && !c.src) return setErr('Elegí una imagen primero, o cambiá a "Texto".');
+    if(c.mode === 'text' && !c.text.trim()) return setErr('Escribí el texto del título.');
+    const before = state.logo;
+    state.logo = Object.assign({}, c, {text:c.text.trim() || LG_DEFAULTS.text});
+    save();
+    let kept = false;
+    try{ kept = ((JSON.parse(localStorage.getItem(LS_KEY) || '{}').logo || {}).src || null) === (c.src || null); }catch(err){}
+    if(!kept){ state.logo = before; save(); return setErr('La imagen es muy pesada para guardarla. Probá con una más chica.'); }
+    applyLoginLogo(); toast('Título guardado.'); showSecret();
+  };
+  $('#lgDef').onclick = () => { delete state.logo; save(); applyLoginLogo(); toast('Volvió el título original.'); showSecret(); };
+}
+
 /* ---------- Instalar como app ---------- */
 let installEv = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
@@ -1910,7 +2020,7 @@ $('#history').onclick = e => {
 };
 $('#reset').onclick = () => {
   if(confirm('¿Reiniciar la simulación? Los saldos vuelven a $30.700,00 y $4.280,00, y se borra el historial.')){
-    state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes, splash:state.splash, avatar:state.avatar}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
+    state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes, splash:state.splash, avatar:state.avatar, logo:state.logo}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
   }
 };
 document.addEventListener('keydown', e => {
@@ -2188,7 +2298,7 @@ function unlock(){
   setTimeout(() => { lg.hidden = true; lg.classList.remove('out'); }, 350);
   renderHome(); window.scrollTo(0, 0);
 }
-applyAvatar();
+applyAvatar(); applyLoginLogo();
 $('#lgIcLock').innerHTML = icon('lock', 20);
 $('#lgIcBiz').innerHTML = icon('userplus', 20);
 $('#lgPw').oninput = () => { $('#lgErr').textContent = ''; lgUpd(); };
