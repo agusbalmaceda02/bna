@@ -338,7 +338,7 @@
 <main id="app">
   <header class="top">
     <div class="topbar">
-      <button id="menuBtn" aria-label="Menú"></button>
+      <span aria-hidden="true" style="width:44px;height:44px"></span>
       <div class="logo">Nueva BNA<i>+</i></div>
       <button id="bellBtn" aria-label="Notificaciones"></button>
     </div>
@@ -810,7 +810,7 @@ function showTransfers(tab='t'){
   if(tab === 't') $('#q').oninput = draw;
   $('#clist').onclick = e => {
     const el = e.target.closest('.ct'); if(!el) return;
-    if(e.target.closest('.kebab')) return toast(NA);
+    if(e.target.closest('.kebab')) return unavail();
     openNew({dest:el.dataset.ref});
   };
   $('#clist').onkeydown = e => { if(e.key === 'Enter'){ const el = e.target.closest('.ct'); if(el) openNew({dest:el.dataset.ref}); } };
@@ -844,7 +844,7 @@ function showNewTransfer(v={}){
 
   const upd = () => { $('#go').disabled = !($('#amt').value.trim() && $('#dest').value.trim()); };
   $('#amt').oninput = upd; $('#dest').oninput = upd; upd();
-  $('#prog').onchange = e => { if(e.target.checked){ e.target.checked = false; toast('Programar transferencias no está disponible en la simulación.'); } };
+  $('#prog').onchange = e => { if(e.target.checked){ e.target.checked = false; unavail(); } };
   $('#f').onsubmit = e => {
     e.preventDefault();
     const vals = {amt:$('#amt').value, dest:$('#dest').value, origin:$('#orig').value};
@@ -1338,6 +1338,7 @@ function showSecret(){
       <button id="sPw" class="opt"><span class="ic">${icon('lock')}</span><span><b class="block" style="color:var(--navy)">Contraseña de acceso</b><span class="hint block" style="margin-top:2px">Cambiala o volvé a la original.</span></span></button>
       <button id="sBal" class="opt"><span class="ic">${icon('cash')}</span><span><b class="block" style="color:var(--navy)">Dinero en cuenta</b><span class="hint block" style="margin-top:2px">Cambiá el saldo de cada cuenta.</span></span></button>
       <button id="sNote" class="opt"><span class="ic">${icon('bell')}</span><span><b class="block" style="color:var(--navy)">Mensajes y notas (${(state.notes || []).length})</b><span class="hint block" style="margin-top:2px">Avisos que aparecen arriba, en la ventana que elijas.</span></span></button>
+      <button id="sNa" class="opt"><span class="ic">${icon('alert')}</span><span><b class="block" style="color:var(--navy)">Mensaje de opciones no disponibles</b><span class="hint block" style="margin-top:2px">${esc(naMsg().length > 50 ? naMsg().slice(0,50) + '…' : naMsg())}</span></span></button>
       <button id="sOut" class="btn btn-ghost">Cerrar sesión</button>
       <button id="sDef" class="btn btn-ghost">Restaurar datos por defecto</button>
       <button id="sReset" class="btn btn-ghost">Reiniciar simulación</button>
@@ -1350,7 +1351,7 @@ function showSecret(){
   $('#sSplash').onclick = showSplashAdmin;
   $('#sCt').onclick = showContactsAdmin;
   $('#sPw').onclick = showPassword;
-  $('#sBal').onclick = showBalances; $('#sNote').onclick = showNotesAdmin; $('#sOut').onclick = () => lock();
+  $('#sNa').onclick = showNaAdmin; $('#sBal').onclick = showBalances; $('#sNote').onclick = showNotesAdmin; $('#sOut').onclick = () => lock();
   $('#sDef').onclick = () => {
     if(!confirm('¿Restaurar tus datos y los contactos originales? Los contactos que creaste se borran.')) return;
     state.contacts = defContacts(); state.profile = DEF_PROFILE(); applyProfile(); save(); refreshAll(); toast('Datos restaurados.'); showSecret();
@@ -1931,13 +1932,18 @@ const TILES_B = [['na','Compra venta USD','swap'],['na','Plazo fijo','cal'],['lo
 const tileHtml = ([act,label,ic]) => `<button class="tile" data-act="${act}">${icon(ic, 28)}<span>${esc(label)}</span></button>`;
 $('#tilesW').innerHTML = TILES_W.map(tileHtml).join('');
 $('#tilesB').innerHTML = TILES_B.map(tileHtml).join('');
-const NA = 'Esta opción no está disponible en la simulación.';
+const NA_DEFAULT = 'Esta opción no está disponible en la simulación.';
+const naMsg = () => (state.naMsg && state.naMsg.trim()) || NA_DEFAULT;
+function unavail(){
+  document.querySelectorAll('#notifs [data-na]').forEach(el => el.remove());
+  const el = notify(naMsg(), {kind:'err'}); el.dataset.na = '1';
+}
 function runAct(act){
   if(act === 'transfer') openTransfers();
   else if(act === 'ingresar') go('Ingresar dinero', showIngresar);
   else if(act === 'loan') go('Pedir un préstamo', showLoan);
   else if(act === 'pay') go('Pagar', () => showPay());
-  else toast(NA);
+  else unavail();
 }
 ['#tilesW','#tilesB'].forEach(id => $(id).onclick = e => { const b = e.target.closest('.tile'); if(b) runAct(b.dataset.act); });
 
@@ -1963,11 +1969,10 @@ $('#tabB').onclick = () => setTab('B');
 $('#nHome').onclick = () => { setTab('W'); window.scrollTo({top:0, behavior:'smooth'}); };
 $('#nCards').onclick = () => { setTab('B'); window.scrollTo({top:0, behavior:'smooth'}); };
 $('#nAct').onclick = () => go('Actividad', () => showActivity());
-$('#nMore').onclick = showMore;
+$('#nMore').onclick = () => unavail();
 $('#nQr').onclick = () => go('Pagar', () => showPay());
-$('#menuBtn').onclick = showMore;
 $('#bellBtn').onclick = () => toast('No tenés notificaciones nuevas.');
-$('#benBtn').onclick = () => toast(NA);
+$('#benBtn').onclick = () => unavail();
 
 /* Carrusel de cuentas: se desliza y la cuenta visible pasa a ser la activa */
 const sc = $('#acctScroll');
@@ -1999,7 +2004,6 @@ $('#refreshBtn').onclick = () => { renderHome(); toast('Saldos actualizados.'); 
 $('#refreshBtn').innerHTML = icon('refresh', 20);
 applyHelloAvatar();
 
-$('#menuBtn').innerHTML = icon('menu', 26);
 $('#bellBtn').innerHTML = icon('bell', 24);
 $('#nIcHome').innerHTML = icon('home', 22);
 $('#nIcCards').innerHTML = icon('card', 22);
@@ -2012,7 +2016,7 @@ $('#receiptBack').innerHTML = icon('back');
 
 $('#sheetBack').onclick = () => { if(sheetBackFn) sheetBackFn(); else closeSheet(); };
 $('#sheetKebab').innerHTML = icon('kebab', 22);
-$('#sheetKebab').onclick = () => toast(NA);
+$('#sheetKebab').onclick = () => unavail();
 $('#receiptBack').onclick = closeReceipt;
 $('#eye').onclick = () => { hidden = !hidden; renderHome(); };
 $('#history').onclick = e => {
@@ -2021,7 +2025,7 @@ $('#history').onclick = e => {
 };
 function resetSim(){
   if(confirm('¿Reiniciar la simulación? Los saldos vuelven a $30.700,00 y $4.280,00, y se borra el historial.')){
-    state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes, splash:state.splash, avatar:state.avatar, logo:state.logo}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
+    state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes, splash:state.splash, avatar:state.avatar, logo:state.logo, naMsg:state.naMsg}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
   }
 }
 document.addEventListener('keydown', e => {
@@ -2133,7 +2137,7 @@ $('#homeMore').innerHTML = `
   <div class="rowc rv"><span class="bi">${icon('cal', 22)}</span><span><b>Adherite al pago de servicios</b><span class="t">No se registran próximos vencimientos de impuestos y/o servicios</span></span></div>
   <h2 class="sec-title rv">Beneficios exclusivos</h2>
   <div class="rowc rv"><span class="bk"><span>SEMANA</span><span>MODO</span></span><span><b>TODOS LOS DÍAS, UN BENEFICIO</b><span class="t">Disfrutá de los mejores beneficios</span></span></div>`;
-$('#homeMore').onclick = e => { if(e.target.closest('[data-na]')) toast(NA); };
+$('#homeMore').onclick = e => { if(e.target.closest('[data-na]')) unavail(); };
 {
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12}) : null;
   document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
@@ -2155,7 +2159,7 @@ function showActivity(open){
         <span class="tx"><p>Actividad: ${esc(m.title)}</p><p>Referencia: ${esc(m.referencia || '')}</p><p>Fecha: ${esc(new Date(m.ts).toLocaleDateString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric'}))}</p><p>Monto: ${esc(money(Math.abs(m.amount)))}</p><p>Estado: <span class="st">Finalizada</span></p></span>${icon('chev', 20)}
       </button>`).join('') || '<div class="empty">Todavía no hay transacciones.</div>'}</div>`, false);
   $('#aFil').onclick = () => { const c = $('#aChips'); c.hidden = !c.hidden; };
-  $('#aCal').onclick = () => toast(NA);
+  $('#aCal').onclick = () => unavail();
   $('#aChips').onclick = e => { const b = e.target.closest('[data-f]'); if(b){ actFilter = b.dataset.f; showActivity(true); } };
   $('#actList').onclick = e => { const b = e.target.closest('.ai'); if(b) showReceipt(b.dataset.id); };
 }
@@ -2175,6 +2179,18 @@ function showBalances(){
     ACCS.forEach((a,i) => { accState(a.id).balance = vals[i]; });
     save(); renderHome(); toast('Saldos actualizados.'); showSecret();
   };
+}
+function showNaAdmin(){
+  setSheet('Mensaje de opciones no disponibles', `<form id="f" class="stack" novalidate>
+    <div class="callout">Este mensaje aparece como aviso rojo arriba (igual al de la contraseña incorrecta) cuando se toca un botón que no funciona: la sección "Más", "Extraer efectivo", "Mis inversiones", "Programar", etc.</div>
+    <div><label class="lbl" for="naTxt">Mensaje</label><textarea id="naTxt" class="inp" rows="4" maxlength="200" style="resize:vertical" placeholder="${esc(NA_DEFAULT)}">${esc(state.naMsg || '')}</textarea></div>
+    <p id="err" class="err" role="alert"></p>
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    <button id="naTest" class="btn btn-orange" type="button">Probar aviso</button>
+    <button id="naDef" class="btn btn-ghost" type="button">Volver al mensaje original</button></form>`, false, {back:showSecret});
+  $('#f').onsubmit = e => { e.preventDefault(); const t = $('#naTxt').value.trim(); if(t) state.naMsg = t; else delete state.naMsg; save(); toast('Mensaje guardado.'); showSecret(); };
+  $('#naTest').onclick = () => { const t = $('#naTxt').value.trim(); document.querySelectorAll('#notifs [data-na]').forEach(el => el.remove()); const el = notify(t || NA_DEFAULT, {kind:'err'}); el.dataset.na = '1'; };
+  $('#naDef').onclick = () => { delete state.naMsg; save(); toast('Volvió el mensaje original.'); showSecret(); };
 }
 function showNotesAdmin(){
   const nm = k => (SCREENS.find(x => x[0] === k) || [0,k])[1];
@@ -2326,7 +2342,7 @@ $('#lgForgot').onclick = () => {
     setPw(PW_DEFAULT); $('#lgErr').textContent = ''; toast('Contraseña original restaurada.');
   }
 };
-['#lgToken','#lgBiz','#lgContact','#lgTerms'].forEach(id => $(id).onclick = () => toast(NA));
+['#lgToken','#lgBiz','#lgContact','#lgTerms'].forEach(id => $(id).onclick = () => unavail());
 
 renderHome();
 if(SS.get('bna-auth') === '1'){ $('#splash').hidden = true; $('#login').hidden = true; setInert(false); restoreUi(); }
