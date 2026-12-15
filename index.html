@@ -387,7 +387,6 @@
   </div>
 
   <div class="px-5 mt-6 text-center">
-    <button id="reset" class="text-sm font-bold" style="color:var(--blue-700);text-decoration:underline">Reiniciar simulación</button>
     <p class="hint">Todo se guarda solo en este navegador. No hay conexión con ningún banco.</p>
     <button id="secret" type="button" tabindex="-1" aria-hidden="true" style="display:block;width:100%;height:64px;opacity:0;margin-top:8px"></button>
   </div>
@@ -1342,10 +1341,12 @@ function showSecret(){
       <button id="sNote" class="opt"><span class="ic">${icon('bell')}</span><span><b class="block" style="color:var(--navy)">Mensajes y notas (${(state.notes || []).length})</b><span class="hint block" style="margin-top:2px">Avisos que aparecen arriba, en la ventana que elijas.</span></span></button>
       <button id="sOut" class="btn btn-ghost">Cerrar sesión</button>
       <button id="sDef" class="btn btn-ghost">Restaurar datos por defecto</button>
+      <button id="sReset" class="btn btn-ghost">Reiniciar simulación</button>
     </div>`, false);
   $('#sMe').onclick = showMyProfile;
   $('#sPhoto').onclick = showPhoto;
   $('#sAv').onclick = showAvatar;
+  $('#sReset').onclick = resetSim;
   $('#sLg').onclick = showLogoAdmin;
   $('#sSplash').onclick = showSplashAdmin;
   $('#sCt').onclick = showContactsAdmin;
@@ -2019,11 +2020,11 @@ $('#history').onclick = e => {
   const b = e.target.closest('.mv');
   if(b) showReceipt(b.dataset.id);
 };
-$('#reset').onclick = () => {
+function resetSim(){
   if(confirm('¿Reiniciar la simulación? Los saldos vuelven a $30.700,00 y $4.280,00, y se borra el historial.')){
     state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes, splash:state.splash, avatar:state.avatar, logo:state.logo}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
   }
-};
+}
 document.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
   if($('#shareSheet')) return closeShare();
