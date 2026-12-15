@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#38A6DF">
-<link rel="manifest" href="manifest.json?v=2">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -313,6 +313,13 @@
   .nav .bar>button.on::after{animation:grow .3s ease-out;transform-origin:center}
   #shareSheet .shbox{animation:sheetup .32s cubic-bezier(.2,.8,.2,1)}
   #shareSheet .shbg{animation:fadein .25s}
+  /* ---- pantalla de arranque (splash) ---- */
+  #splash{position:fixed;inset:0;z-index:200;background:#0B3A63;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
+  #splash[hidden]{display:none}
+  #splash.out{opacity:0;pointer-events:none}
+  #splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:fadein .5s both}
+  .sp-logo{color:#fff;font-size:48px;font-weight:800;letter-spacing:-.03em;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+  .sp-logo i{font-style:normal;color:var(--orange)}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
 
 </style>
@@ -427,6 +434,7 @@
   </form>
 </section>
 
+<div id="splash" role="img" aria-label="Nueva BNA+"><div id="spLogo" class="sp-logo">Nueva BNA<i>+</i></div><img id="spImg" alt="" hidden></div>
 <div id="notifs" aria-live="assertive"></div>
 <div id="mini" aria-hidden="true"><span id="miniAv"></span><b id="miniName"></b><span class="sp"></span><button id="miniBell" aria-label="Notificaciones"></button><button id="miniEye" aria-label="Mostrar u ocultar saldo"></button></div>
 <div id="toast" hidden role="status" aria-live="polite"></div>
@@ -1317,6 +1325,7 @@ function showSecret(){
       <div class="callout">Zona del docente: lo que guardes acá queda solo en este dispositivo.</div>
       <button id="sMe" class="opt"><span class="ic">${icon('user')}</span><span><b class="block" style="color:var(--navy)">Mi cuenta</b><span class="hint block" style="margin-top:2px">Nombre, CUIT/CUIL, banco, alias y CVU.</span></span></button>
       <button id="sPhoto" class="opt"><span class="ic">${icon('camera')}</span><span><b class="block" style="color:var(--navy)">Foto de perfil</b><span class="hint block" style="margin-top:2px">${state.profile.photo ? 'Foto personalizada en el inicio de sesión.' : 'Subí una foto para el inicio de sesión.'}</span></span></button>
+      <button id="sSplash" class="opt"><span class="ic">${icon('image')}</span><span><b class="block" style="color:var(--navy)">Pantalla de arranque</b><span class="hint block" style="margin-top:2px">${state.splash ? 'Imagen personalizada antes del inicio de sesión.' : 'Subí una imagen que se ve unos segundos al abrir la app.'}</span></span></button>
       <button id="sCt" class="opt"><span class="ic">${icon('plus')}</span><span><b class="block" style="color:var(--navy)">Contactos ficticios (${state.contacts.length})</b><span class="hint block" style="margin-top:2px">Pegá los datos y la app los ordena sola.</span></span></button>
       <button id="sPw" class="opt"><span class="ic">${icon('lock')}</span><span><b class="block" style="color:var(--navy)">Contraseña de acceso</b><span class="hint block" style="margin-top:2px">Cambiala o volvé a la original.</span></span></button>
       <button id="sBal" class="opt"><span class="ic">${icon('cash')}</span><span><b class="block" style="color:var(--navy)">Dinero en cuenta</b><span class="hint block" style="margin-top:2px">Cambiá el saldo de cada cuenta.</span></span></button>
@@ -1326,6 +1335,7 @@ function showSecret(){
     </div>`, false);
   $('#sMe').onclick = showMyProfile;
   $('#sPhoto').onclick = showPhoto;
+  $('#sSplash').onclick = showSplashAdmin;
   $('#sCt').onclick = showContactsAdmin;
   $('#sPw').onclick = showPassword;
   $('#sBal').onclick = showBalances; $('#sNote').onclick = showNotesAdmin; $('#sOut').onclick = () => lock();
@@ -1784,7 +1794,7 @@ $('#history').onclick = e => {
 };
 $('#reset').onclick = () => {
   if(confirm('¿Reiniciar la simulación? Los saldos vuelven a $30.700,00 y $4.280,00, y se borra el historial.')){
-    state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
+    state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes, splash:state.splash}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
   }
 };
 document.addEventListener('keydown', e => {
@@ -1972,6 +1982,77 @@ function editNote(id){
   if(!isNew) $('#nDel').onclick = () => { if(confirm('¿Eliminar este mensaje?')){ state.notes = state.notes.filter(x => x.id !== n.id); save(); showNotesAdmin(); } };
 }
 
+/* ---------- Pantalla de arranque (splash) ---------- */
+const SPLASH_MS = 4000;   // cuánto dura el splash (ms): cambialo si lo querés más largo o corto
+function paintSplash(){
+  const img = $('#spImg'), logo = $('#spLogo'), src = state.splash;
+  img.hidden = !src; logo.hidden = !!src;
+  if(src) img.src = src; else img.removeAttribute('src');
+}
+let splashT;
+function runSplash(done){
+  const el = $('#splash');
+  clearTimeout(splashT);
+  paintSplash();
+  el.classList.remove('out'); el.hidden = false;
+  splashT = setTimeout(() => {
+    el.classList.add('out');
+    if(done) done();   // el login aparece mientras el splash se desvanece
+    setTimeout(() => { if(el.classList.contains('out')) el.hidden = true; }, 480);
+  }, SPLASH_MS);
+}
+function resizeSplash(file, max = 1280){
+  return new Promise((ok, fail) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try{
+        const w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        const x = c.getContext('2d'); x.fillStyle = '#0B3A63'; x.fillRect(0, 0, c.width, c.height);   // PNG con transparencia: se funde con el fondo
+        x.drawImage(im, 0, 0, c.width, c.height);
+        ok(c.toDataURL('image/jpeg', .9));
+      }catch(e){ fail(e); }
+      URL.revokeObjectURL(url);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); fail(new Error('img')); };
+    im.src = url;
+  });
+}
+function showSplashAdmin(){
+  setSheet('Pantalla de arranque', `
+    <div class="stack" style="align-items:stretch">
+      <div class="callout">Esta imagen se muestra ${SPLASH_MS / 1000} segundos al abrir la app, antes del inicio de sesión. Si no elegís ninguna, se muestra el logo. Queda solo en este dispositivo.</div>
+      <p class="hint" style="margin:0">Tamaño recomendado: vertical, 1080 × 1920 px. Se muestra entera sobre el color #0B3A63, así que si el fondo de tu imagen es de ese color no se nota ningún borde.</p>
+      <div style="display:flex;justify-content:center;padding:8px 0"><div style="position:relative;width:150px;height:266px;border-radius:18px;background:#0B3A63;overflow:hidden;border:3px solid #DCE6FA;display:flex;align-items:center;justify-content:center"><img id="spPrev" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"><span id="spPrevLogo" style="color:#fff;font-weight:800;font-size:20px">Nueva BNA<i style="font-style:normal;color:var(--orange)">+</i></span></div></div>
+      <input id="spFile" type="file" accept="image/*" hidden>
+      <button id="spPick" class="btn btn-primary" type="button">Elegir imagen</button>
+      <button id="spTest" class="btn btn-orange" type="button">Probar (${SPLASH_MS / 1000} segundos)</button>
+      <button id="spDel" class="btn btn-ghost" type="button">Quitar imagen (volver al logo)</button>
+    </div>`, false, {back:showSecret});
+  const prev = $('#spPrev'), logo = $('#spPrevLogo'), file = $('#spFile'), del = $('#spDel');
+  const sync = () => {
+    prev.hidden = !state.splash; logo.hidden = !!state.splash; del.hidden = !state.splash;
+    if(state.splash) prev.src = state.splash;
+  };
+  sync();
+  $('#spPick').onclick = () => file.click();
+  $('#spTest').onclick = () => runSplash();
+  file.onchange = async () => {
+    const f = file.files && file.files[0]; if(!f) return;
+    const before = state.splash;
+    try{
+      state.splash = await resizeSplash(f);
+      save();
+      let kept = false;
+      try{ kept = JSON.parse(localStorage.getItem(LS_KEY) || '{}').splash === state.splash; }catch(e){}
+      if(!kept){ state.splash = before; save(); toast('La imagen es muy pesada para guardarla. Probá con una más chica.'); }
+      else toast('Imagen de arranque guardada.');
+    }catch(e){ toast('No se pudo leer esa imagen. Probá con otra (JPG o PNG).'); }
+    sync(); file.value = '';
+  };
+  del.onclick = () => { delete state.splash; save(); sync(); toast('Volvió el logo.'); };
+}
+
 /* ---------- Inicio de sesión ---------- */
 function setInert(v){
   ['#app','.nav'].forEach(sel => { const el = document.querySelector(sel); if(!el) return; if(v) el.setAttribute('inert',''); else el.removeAttribute('inert'); });
@@ -2022,7 +2103,8 @@ $('#lgForgot').onclick = () => {
 ['#lgToken','#lgBiz','#lgContact','#lgTerms'].forEach(id => $(id).onclick = () => toast(NA));
 
 renderHome();
-if(SS.get('bna-auth') === '1'){ $('#login').hidden = true; setInert(false); restoreUi(); } else lock();
+if(SS.get('bna-auth') === '1'){ $('#splash').hidden = true; $('#login').hidden = true; setInert(false); restoreUi(); }
+else { setInert(true); runSplash(lock); }   // al abrir la app: splash y después el login
 })();
 </script>
 </body>
