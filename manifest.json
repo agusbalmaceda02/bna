@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Nueva BNA+ | Simulador educativo",
-  "short_name": "BNA+ Sim",
-  "description": "Simulador bancario educativo con dinero y datos ficticios.",
+  "name": "Nueva BNA+",
+  "short_name": "Nueva BNA+",
+  "description": "Ay ay mama.",
   "lang": "es-AR",
   "start_url": "./",
   "scope": "./",
