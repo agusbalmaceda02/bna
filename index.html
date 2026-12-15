@@ -11,13 +11,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BNA+ Sim">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Nueva BNA+ | Simulador educativo</title>
+<title>Nueva BNA+</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --stamp-h: calc(28px + env(safe-area-inset-top, 0px));
+    --stamp-h: 0px;
     --sky:#38A6DF; --sky-d:#2A8FC8; --sky-dd:#1F78AD;
     --navy:#0B3A63; --blue-700:#1F78AD; --blue-600:#1F78AD; --blue-500:#2A8FC8;
     --blue-100:#E3F2FB; --blue-50:#EFF1F3; --ink:#1b2a3a; --muted:#5b6b7b; --line:#C9D6E2;
@@ -136,7 +136,6 @@
   @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 
   .ticket{position:relative;overflow:hidden;background:#fff;border:1.5px solid #DCE6FA;border-radius:20px;margin:16px;padding:22px 18px}
-  .wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:800;color:var(--sky-dd);opacity:.07;transform:rotate(-24deg);pointer-events:none;letter-spacing:.04em}
   .fine{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.4}
 
   #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:90;max-width:380px;width:calc(100% - 32px);background:var(--navy);color:#fff;font-weight:700;font-size:14px;padding:13px 16px;border-radius:14px;text-align:center}
@@ -320,7 +319,6 @@
 </head>
 <body>
 
-<div id="stamp" role="note">SIMULADOR EDUCATIVO: dinero y datos ficticios, no es una app real</div>
 
 <main id="app">
   <header class="top">
@@ -703,7 +701,6 @@ function showReceipt(id){
   $('#receiptTitle').textContent = 'Comprobante';
   $('#receiptBody').innerHTML = `
     <div class="ticket">
-      <div class="wm" aria-hidden="true">SIMULACIÓN</div>
       <div class="text-center" style="position:relative">
         <div class="okc" style="width:56px;height:56px;animation:none">${icon('check', 28)}</div>
         <p class="hint" style="margin-top:10px">${m.amount > 0 ? 'Recibiste' : 'Pagaste'}</p>
@@ -712,7 +709,6 @@ function showReceipt(id){
       <dl style="position:relative;margin-top:10px">
         ${rowsFor(m).map(([k,v]) => `<div class="row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
       </dl>
-      <p class="fine" style="position:relative">Comprobante ficticio con fines educativos. No tiene validez legal ni bancaria.</p>
     </div>
     <div class="px-4"><button id="rClose" class="btn btn-ghost">Cerrar</button></div>`;
   $('#rClose').onclick = closeReceipt;
@@ -956,7 +952,6 @@ function drawTransferReceipt(m){
   $('#receiptTitle').textContent = 'Transferencia Inmediata';
   $('#receiptBody').innerHTML = `
     <div class="rc">
-      <div class="wm" aria-hidden="true">SIMULACIÓN</div>
       <div class="rlogo">Nueva BNA<i>+</i></div>
       ${f('Operación', 'Transferencia Inmediata')}
       ${f('Monto', money(Math.abs(m.amount)))}
@@ -976,7 +971,6 @@ function drawTransferReceipt(m){
       ${f('Número de operación', m.op)}
       <div class="f"><small>Número de transacción</small><b class="hx">${esc(m.txid || '')}</b></div>
       ${f('Fecha', fmtNum(new Date(m.ts)))}
-      <p class="fine" style="position:relative">Comprobante ficticio con fines educativos. No tiene validez legal ni bancaria.</p>
     </div>
     <div class="footbar">
       <button id="rShare" class="ghostbtn">${icon('share', 18)}Compartir</button>
@@ -1030,7 +1024,6 @@ function receiptCanvas(m){
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   x.fillStyle = '#fff'; x.fillRect(0,0,W,H);
-  x.save(); x.translate(W/2, H/2); x.rotate(-0.42); x.globalAlpha = .07; x.fillStyle = '#1F78AD'; x.font = '800 120px ' + FONT; x.textAlign = 'center'; x.fillText('SIMULACIÓN', 0, 40); x.restore();
   x.textAlign = 'left';
   x.font = '800 56px ' + FONT; x.fillStyle = '#2A8FC8'; x.fillText('Nueva BNA', P, P + 60);
   const lw = x.measureText('Nueva BNA').width; x.fillStyle = '#F28A3C'; x.fillText('+', P + lw, P + 60);
@@ -1050,7 +1043,6 @@ function receiptCanvas(m){
     y += 86;
   });
   x.textAlign = 'center'; x.font = '500 22px ' + FONT; x.fillStyle = '#8996a3';
-  x.fillText('Comprobante ficticio con fines educativos.', W/2, H - 70); x.fillText('No tiene validez legal ni bancaria.', W/2, H - 38);
   return c;
 }
 const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
