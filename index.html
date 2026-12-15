@@ -338,8 +338,8 @@
 <main id="app">
   <header class="top">
     <div class="topbar">
-      <span aria-hidden="true" style="width:44px;height:44px"></span>
-      <div class="logo">Nueva BNA<i>+</i></div>
+      <span id="hSp" aria-hidden="true" style="width:44px;height:44px"></span>
+      <div id="hLogo" class="logo">Nueva BNA<i>+</i></div>
       <button id="bellBtn" aria-label="Notificaciones"></button>
     </div>
     <div class="hello">
@@ -1333,6 +1333,7 @@ function showSecret(){
       <button id="sPhoto" class="opt"><span class="ic">${icon('camera')}</span><span><b class="block" style="color:var(--navy)">Foto de perfil</b><span class="hint block" style="margin-top:2px">${state.profile.photo ? 'Foto personalizada en el inicio de sesión.' : 'Subí una foto para el inicio de sesión.'}</span></span></button>
       <button id="sAv" class="opt"><span class="ic">${icon('user')}</span><span><b class="block" style="color:var(--navy)">Avatar del saludo</b><span class="hint block" style="margin-top:2px">${state.avatar && state.avatar.src ? 'Imagen personalizada junto al "Hola".' : 'Cambiá la imagen que aparece junto al "Hola".'}</span></span></button>
       <button id="sLg" class="opt"><span class="ic">${icon('image')}</span><span><b class="block" style="color:var(--navy)">Título del inicio de sesión</b><span class="hint block" style="margin-top:2px">${state.logo && state.logo.mode === 'image' ? 'Imagen personalizada en el inicio de sesión.' : state.logo ? 'Texto personalizado: ' + esc(state.logo.text) : 'Cambiá el texto o poné una imagen en vez de "Nueva BNA+".'}</span></span></button>
+      <button id="sHLg" class="opt"><span class="ic">${icon('image')}</span><span><b class="block" style="color:var(--navy)">Logo del menú principal</b><span class="hint block" style="margin-top:2px">${state.hlogo && state.hlogo.src ? 'Imagen personalizada arriba a la izquierda.' : 'Reemplazá "Nueva BNA+" de arriba por tu imagen.'}</span></span></button>
       <button id="sSplash" class="opt"><span class="ic">${icon('image')}</span><span><b class="block" style="color:var(--navy)">Pantalla de arranque</b><span class="hint block" style="margin-top:2px">${state.splash ? 'Imagen personalizada antes del inicio de sesión.' : 'Subí una imagen que se ve unos segundos al abrir la app.'}</span></span></button>
       <button id="sCt" class="opt"><span class="ic">${icon('plus')}</span><span><b class="block" style="color:var(--navy)">Contactos ficticios (${state.contacts.length})</b><span class="hint block" style="margin-top:2px">Pegá los datos y la app los ordena sola.</span></span></button>
       <button id="sPw" class="opt"><span class="ic">${icon('lock')}</span><span><b class="block" style="color:var(--navy)">Contraseña de acceso</b><span class="hint block" style="margin-top:2px">Cambiala o volvé a la original.</span></span></button>
@@ -1348,7 +1349,7 @@ function showSecret(){
   $('#sAv').onclick = showAvatar;
   $('#sReset').onclick = resetSim;
   $('#sLg').onclick = showLogoAdmin;
-  $('#sSplash').onclick = showSplashAdmin;
+  $('#sSplash').onclick = showSplashAdmin; $('#sHLg').onclick = showHeaderLogoAdmin;
   $('#sCt').onclick = showContactsAdmin;
   $('#sPw').onclick = showPassword;
   $('#sNa').onclick = showNaAdmin; $('#sBal').onclick = showBalances; $('#sNote').onclick = showNotesAdmin; $('#sOut').onclick = () => lock();
@@ -1886,6 +1887,74 @@ function showLogoAdmin(){
   $('#lgDef').onclick = () => { delete state.logo; save(); applyLoginLogo(); toast('Volvió el título original.'); showSecret(); };
 }
 
+/* ---------- Logo del menú principal (arriba a la izquierda) ---------- */
+const HL_DEFAULTS = {h:36, dx:0, dy:0};
+const hlCfg = () => Object.assign({}, HL_DEFAULTS, state.hlogo || {});
+function paintHeaderLogo(host, c){
+  host.innerHTML = '';
+  const im = document.createElement('img');
+  im.src = c.src; im.alt = 'Logo';
+  im.style.cssText = 'display:block;width:auto;height:' + c.h + 'px;max-width:260px;object-fit:contain;transform:translate(' + c.dx + 'px,' + c.dy + 'px)';
+  host.appendChild(im);
+}
+function applyHeaderLogo(){
+  const c = hlCfg(), host = $('#hLogo'), has = !!(state.hlogo && state.hlogo.src);
+  $('#hSp').hidden = has;
+  if(has) paintHeaderLogo(host, c);
+  else host.innerHTML = 'Nueva BNA<i>+</i>';
+}
+function showHeaderLogoAdmin(){
+  const c = hlCfg();
+  const rng = (id, label) => `<div><div class="rnghead"><label class="lbl" for="${id}" style="margin:0">${label}</label><b id="${id}V"></b></div><input id="${id}" class="rng" type="range"></div>`;
+  setSheet('Logo del menú principal', `
+    <form id="f" class="stack" novalidate>
+      <div class="callout">Es la imagen que aparece arriba a la izquierda en el menú principal, en lugar de "Nueva BNA+". Si no elegís ninguna, se muestra el texto original. Queda solo en este dispositivo.</div>
+      <div style="background:var(--sky);border-radius:18px;padding:10px 16px;min-height:68px;display:flex;align-items:center;overflow:hidden"><div id="hlPrev" class="logo"></div></div>
+      <input id="hlFile" type="file" accept="image/*" hidden>
+      <button id="hlPick" class="btn btn-primary" type="button">Elegir imagen</button>
+      ${rng('hlH','Tamaño (alto)')}
+      ${rng('hlDx','Mover a los costados')}
+      ${rng('hlDy','Mover arriba y abajo')}
+      <p class="hint" style="margin:0">Los cambios se aplican al tocar Guardar.</p>
+      <p id="err" class="err" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Guardar</button>
+      <button id="hlDef" class="btn btn-ghost" type="button">Volver al logo original</button>
+    </form>`, false, {back:showSecret});
+  const setRange = (id, min, max, val) => { const r = $('#' + id); r.min = min; r.max = max; r.step = 1; r.value = val; };
+  const ranges = [['hlH','h',20,60,v => v + ' px'], ['hlDx','dx',-20,160,v => v], ['hlDy','dy',-20,20,v => v]];
+  ranges.forEach(([id,k,mn,mx]) => setRange(id, mn, mx, c[k]));
+  const draw = () => {
+    if(c.src) paintHeaderLogo($('#hlPrev'), c); else $('#hlPrev').innerHTML = 'Nueva BNA<i>+</i>';
+    ranges.forEach(([id,k,,,fmt]) => { $('#' + id + 'V').textContent = fmt(c[k]); });
+    $('#hlPick').textContent = c.src ? 'Cambiar imagen' : 'Elegir imagen';
+  };
+  ranges.forEach(([id,k]) => { $('#' + id).oninput = e => { c[k] = +e.target.value; draw(); }; });
+  draw();
+  const file = $('#hlFile');
+  $('#hlPick').onclick = () => file.click();
+  file.onchange = async () => {
+    const f = file.files && file.files[0]; if(!f) return;
+    try{
+      c.src = await resizeLogo(f); c.h = 36; c.dx = 0; c.dy = 0;
+      ranges.forEach(([id,k,mn,mx]) => setRange(id, mn, mx, c[k]));
+      draw(); setErr(''); toast('Imagen cargada. Ajustala y tocá Guardar.');
+    }catch(e){ toast('No se pudo leer esa imagen. Probá con otra (JPG o PNG).'); }
+    file.value = '';
+  };
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    if(!c.src) return setErr('Elegí una imagen primero.');
+    const before = state.hlogo;
+    state.hlogo = Object.assign({}, c);
+    save();
+    let kept = false;
+    try{ kept = ((JSON.parse(localStorage.getItem(LS_KEY) || '{}').hlogo || {}).src || null) === c.src; }catch(err){}
+    if(!kept){ state.hlogo = before; save(); return setErr('La imagen es muy pesada para guardarla. Probá con una más chica.'); }
+    applyHeaderLogo(); toast('Logo guardado.'); showSecret();
+  };
+  $('#hlDef').onclick = () => { delete state.hlogo; save(); applyHeaderLogo(); toast('Volvió el logo original.'); showSecret(); };
+}
+
 /* ---------- Instalar como app ---------- */
 let installEv = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
@@ -2025,7 +2094,7 @@ $('#history').onclick = e => {
 };
 function resetSim(){
   if(confirm('¿Reiniciar la simulación? Los saldos vuelven a $30.700,00 y $4.280,00, y se borra el historial.')){
-    state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes, splash:state.splash, avatar:state.avatar, logo:state.logo, naMsg:state.naMsg}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
+    state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes, splash:state.splash, avatar:state.avatar, logo:state.logo, naMsg:state.naMsg, hlogo:state.hlogo}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
   }
 }
 document.addEventListener('keydown', e => {
@@ -2315,7 +2384,7 @@ function unlock(){
   setTimeout(() => { lg.hidden = true; lg.classList.remove('out'); }, 350);
   renderHome(); window.scrollTo(0, 0);
 }
-applyAvatar(); applyLoginLogo();
+applyAvatar(); applyLoginLogo(); applyHeaderLogo();
 $('#lgIcLock').innerHTML = icon('lock', 20);
 $('#lgIcBiz').innerHTML = icon('userplus', 20);
 $('#lgPw').oninput = () => { $('#lgErr').textContent = ''; lgUpd(); };
