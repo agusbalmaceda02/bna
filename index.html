@@ -236,9 +236,10 @@
   .lg-inp input{flex:1;min-width:0;border:0;outline:0;font-size:17px;padding:10px 0;font-family:inherit;background:transparent;color:var(--ink)}
   .lg-inp button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#7b8a99}
   .lg-link{display:block;width:100%;text-align:center;color:var(--orange-d);font-weight:700;margin-top:24px;padding:8px}
-  .lg-bottom{margin-top:auto;padding-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .lg-bottom button{display:flex;align-items:center;gap:8px;font-weight:600;color:#4a5d6f;font-size:14px;padding:10px 4px;text-align:left}
+  .lg-bottom{margin-top:auto;padding-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+  .lg-bottom button{display:flex;align-items:center;gap:8px;font-weight:500;color:#4a5d6f;font-size:14px;padding:12px 10px;text-align:left;background:#F4F5F7;border-radius:14px}
   .lg-bottom svg{color:var(--orange-d);flex:none}
+  .lg-l2{line-height:1.45;padding:2px 0}
   .lg-foot{display:flex;justify-content:center;gap:18px;margin-top:6px}
   .lg-foot button{font-size:12px;color:#8996a3;padding:8px 4px}
 
@@ -435,7 +436,7 @@
     <button type="button" id="lgForgot" class="lg-link">Recuperar usuario y contraseña</button>
     <div class="lg-bottom">
       <button type="button" id="lgToken"><span id="lgIcLock"></span>Token virtual</button>
-      <button type="button" id="lgBiz"><span id="lgIcBiz"></span>Nueva BNA+ Empresas</button>
+      <button type="button" id="lgBiz"><span id="lgIcBiz"></span><span class="lg-l2">BNA+<br>Empresas</span></button>
     </div>
     <div class="lg-foot"><button type="button" id="lgContact">Contáctenos</button><button type="button" id="lgTerms">Términos y Condiciones</button></div>
   </form>
