@@ -14,7 +14,7 @@
 <title>Nueva BNA+</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --stamp-h: 0px;
@@ -103,7 +103,7 @@
   .layer{position:fixed;top:var(--stamp-h);bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--blue-50);display:flex;flex-direction:column}
   .layer[hidden]{display:none!important}
   #sheet{z-index:40} #receipt{z-index:50}
-  .lhead{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--sky);color:#fff}
+  .lhead{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--sky);color:#fff;border-radius:0 0 26px 26px}
   .lhead button{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
   .lhead h1{font-size:18px;font-weight:800;color:#fff}
   .lhead.rnd{border-radius:0 0 26px 26px}
@@ -178,7 +178,13 @@
   #sheet.tsec .big{font-weight:500}
   #sheet.tsec h2,#sheet.tsec .gbx .hint{color:#3f4851!important}
   #sheet.tsec .lhead h1{color:#fff!important}
-  .gbx{background:#F4F5F7;border-radius:14px;padding:14px 12px;text-align:center}
+  .thinref::placeholder{font-family:'Roboto','Helvetica Neue',Arial,sans-serif;font-weight:300;color:#9aa7b3;opacity:1}
+  .chk{display:flex;align-items:center;gap:12px;font-weight:400;font-size:15px;color:#3f4851;cursor:pointer}
+  .chk input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:24px;height:24px;margin:0;border:2px solid #8aa0b3;border-radius:0;background:#fff;cursor:pointer;transition:background .15s,border-color .15s}
+  .chk input:checked{background:var(--orange-d);border-color:var(--orange-d)}
+  .chk input::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) scale(0);transition:transform .15s}
+  .chk input:checked::after{transform:rotate(45deg) scale(1)}
+  .gbx{background:#FAFBFC;border-radius:14px;padding:14px 12px;text-align:center}
   .gwrap{background:#fff;padding:12px 16px;border-bottom:1px solid #E1E8EF}
   .gbox{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#F4F5F7;border-radius:14px;padding:14px 10px;font-weight:600;font-size:15px;color:#4a5d6f;text-align:center}
   .gbox svg{color:var(--orange-d);flex:none}
@@ -199,7 +205,7 @@
   .amtcard{background:#fff;border-radius:16px;padding:16px;text-align:center}
   .amtcard label{font-size:14px;font-weight:700;color:#44586a}
   .amtcard .line{display:flex;justify-content:center;align-items:center;gap:6px;margin:6px 10px 0;border-bottom:1.5px solid var(--line);padding-bottom:4px}
-  .amtcard .line:focus-within{border-bottom-color:var(--orange-d)}
+  .amtcard .line:focus-within{border-bottom-color:var(--sky-dd)}
   .amtcard .line span{font-size:30px;font-weight:400;color:var(--ink)}
   .amtcard .line .dol{position:relative;display:inline-block;line-height:1;font-size:32px;font-weight:400;color:var(--ink)}
   .amtcard .line .dol::after{content:"";position:absolute;left:50%;top:.12em;bottom:.12em;width:.06em;min-width:1.5px;background:currentColor;transform:translateX(-50%)}
@@ -208,11 +214,12 @@
   .tgl input{width:42px;height:24px;accent-color:var(--sky-dd)}
   .footbar{position:sticky;bottom:0;margin-top:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--blue-50)}
   .okwrap{flex:1 0 auto;display:flex;flex-direction:column;background:var(--blue-50)}
-  .okgreen{background:#2E8B2E;height:120px;border-radius:0 0 24px 24px;display:flex;justify-content:flex-end;padding:10px 12px}
+  .okgreen{background:#3CBB4B;height:190px;border-radius:0 0 24px 24px;display:flex;justify-content:flex-end;padding:10px 12px}
   .okgreen button{width:40px;height:40px;color:#fff;display:flex;align-items:center;justify-content:center}
-  .okcard{margin:-76px 16px 0;background:#fff;border-radius:20px;padding:22px 16px;text-align:center;box-shadow:0 2px 10px rgba(11,58,99,.1)}
+  .okcard{margin:-110px 16px 0;background:#fff;border-radius:20px;padding:22px 16px;text-align:center;box-shadow:0 2px 10px rgba(11,58,99,.1)}
   .okring{width:64px;height:64px;border-radius:50%;background:#CDE7C9;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
-  .okring span{width:40px;height:40px;border-radius:50%;background:#2E8B2E;color:#fff;display:flex;align-items:center;justify-content:center}
+  .okring span{width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid #2E8B2E;color:#2E8B2E;display:flex;align-items:center;justify-content:center}
+  .okring svg{stroke-width:3.6}
   .pillbar{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(11,58,99,.1);margin-bottom:12px}
   .pillbar button{padding:14px 6px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;color:#4a5d6f}
   .pillbar svg{color:var(--orange-d)}
@@ -314,15 +321,17 @@
   .rowc b{display:block;color:var(--navy);font-weight:800}.rowc span.t{display:block;color:var(--muted);font-size:13px;margin-top:2px}
   .rowc .bk{flex:none;width:64px;height:48px;border-radius:10px;background:var(--sky-d);color:#fff;font-size:9px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;letter-spacing:.04em}
   /* ---- actividad ---- */
-  .actbar{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:12px 16px 0;color:var(--orange-d)}
-  .actbar button{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--orange-d)}
+  .actbar{display:flex;justify-content:flex-end;align-items:center;gap:18px;padding:32px 20px 14px;background:#fff;border-radius:0 0 18px 18px;box-shadow:0 2px 8px rgba(11,58,99,.06)}
+  .actbar button{display:flex;align-items:center;gap:6px;font-weight:700;color:#000}
+  .actbar button svg{color:var(--orange-d)}
+  .actbar #aCal svg{color:#7b8a99}
   .achips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px 0;animation:fadein .3s both}
   .achips[hidden]{display:none}
   .ai{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:14px 16px;border-bottom:1px solid #E1EAFB;animation:rise .45s cubic-bezier(.2,.8,.2,1) both;transition:background .15s}
   .ai:active{background:var(--blue-100)}
-  .ai .tx{flex:1;min-width:0}.ai p{font-size:14px;color:#44586a;margin:3px 0;word-break:break-word}.ai p:first-child{font-weight:700;color:var(--navy)}
-  .ai svg{color:var(--orange-d);flex:none;transform:rotate(180deg)}
-  .st{display:inline-block;padding:2px 10px;border-radius:8px;font-size:12.5px;font-weight:700;background:#CDE7C9;color:#2E6B26}
+  .ai .tx{flex:1;min-width:0}.ai p{font-size:14px;font-weight:400;letter-spacing:.01em;color:#44586a;margin:3px 0;word-break:break-word}
+  .ai svg{color:var(--orange-d);flex:none}
+  .st{display:inline-block;padding:2px 10px;border-radius:8px;font-size:12.5px;font-weight:400;background:#CDE7C9;color:#2E6B26}
   /* ---- animaciones ---- */
   @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
   @keyframes fadein{from{opacity:0}to{opacity:1}}
@@ -394,8 +403,6 @@
 
     <div id="homeMore"></div>
 
-    <h2 id="histTitle" class="sec-title rv">Últimos movimientos</h2>
-    <div id="history" aria-live="polite"></div>
   </div>
 
   <div id="viewB" hidden>
@@ -440,7 +447,7 @@
 </section>
 
 <section id="receipt" class="layer" hidden role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
-  <header class="lhead">
+  <header class="lhead ctr">
     <button id="receiptBack" aria-label="Cerrar comprobante"></button>
     <h1 id="receiptTitle">Comprobante</h1>
   </header>
@@ -516,7 +523,7 @@ const ICONS = {
   userplus:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0114 0M18 6v6M15 9h6"/>',
   eyeoff:'<path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0112 5c6 0 10 7 10 7a17 17 0 01-3.2 3.9M6.6 6.7A17 17 0 002 12s4 7 10 7a9.7 9.7 0 004.1-.9"/>'
 };
-Object.assign(ICONS,{swapH:'<path d="M20 8H4M8 4L4 8l4 4"/><path d="M4 16h16M16 12l4 4-4 4"/>',file:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>'});
+Object.assign(ICONS,{sliders:'<path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2.3" fill="#fff"/><circle cx="15" cy="12" r="2.3" fill="#fff"/><circle cx="8" cy="18" r="2.3" fill="#fff"/>',trash:'<path d="M4 7h16M6 7l1 13h10l1-13M9 7V4h6v3"/>',doc:'<rect x="4" y="2.5" width="16" height="19" rx="3.5"/><path d="M8 8.5h8M8 12.5h8M8 16.5h4"/>',swapH:'<path d="M20 8H4M8 4L4 8l4 4"/><path d="M4 16h16M16 12l4 4-4 4"/>',file:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>'});
 const icon = (n, size=22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
 const nf = new Intl.NumberFormat('es-AR', {style:'currency', currency:'ARS', minimumFractionDigits:2, maximumFractionDigits:2});
@@ -666,19 +673,6 @@ function renderHome(){
       <button id="payCuota" class="btn-sm">Pagar cuota</button>
     </div>` : '';
   const pc = $('#payCuota'); if(pc) pc.onclick = startLoanPayment;
-
-  const h = $('#history');
-  const list = state.moves.filter(m => (m.acc || 'a1') === activeId);
-  if(!list.length){
-    h.innerHTML = '<div class="empty">Todavía no hay movimientos. Probá ingresar dinero, transferir o pagar, y van a aparecer acá.</div>';
-    return;
-  }
-  h.innerHTML = list.slice(0,5).map(m => `
-    <button class="mv" data-id="${esc(m.id)}">
-      <span class="ic">${icon(KIND_ICON[m.kind] || 'card', 20)}</span>
-      <span class="tt"><p>${esc(m.title)}</p><p>${esc(fmtShort(new Date(m.ts)))}</p></span>
-      <span class="am ${m.amount > 0 ? 'pos' : 'neg'}">${m.amount > 0 ? '+' : '-'}${esc(money(Math.abs(m.amount)))}</span>
-    </button>`).join('');
 }
 
 /* ---------- Capas ---------- */
@@ -688,9 +682,9 @@ function setSheet(title, html, focusInput=true, opts={}){
   sheetRev++; sheetBackFn = opts.back || null;
   $('#sheetTitle').textContent = title;
   $('#sheetHead').hidden = opts.head === false;
-  $('#sheetHead').classList.toggle('ctr', title === 'Transferencias');
+  $('#sheetHead').classList.toggle('ctr', title === 'Transferencias' || title === 'Historial');
   sheet.classList.toggle('tsec', title.startsWith('Transferencia'));
-  $('#sheetHead').classList.remove('rnd');
+  $('#sheetHead').classList.toggle('rnd', title === 'Historial');
   $('#sheetKebab').hidden = !opts.kebab;
   sheetBody.style.background = opts.white ? '#fff' : '';
   sheetBody.style.background = '';
@@ -807,6 +801,12 @@ function go(title, fn, opts={}){
 const backToList = () => go('Transferencias', () => showTransfers('t'), {kebab:true});
 const openNew = v => go('Transferencias', () => showNewTransfer(v), {kebab:true, back:backToList});
 const MOTIVOS = ['Varios','Alquiler','Cuota','Compras','Haberes','Honorarios','Gastos','Préstamo'];
+function niceName(n){
+  n = String(n).trim().replace(/\s{2,}/g, ' ');
+  if(n.includes(',')){ const [a, ...b] = n.split(','); n = (b.join(' ').trim() + ' ' + a.trim()).trim(); }   // "ORTEGA, VALERIA" -> "VALERIA ORTEGA"
+  if(n !== n.toUpperCase()) return n;                                                                     // ya está escrito normal
+  return n.toLowerCase().split(' ').map(w => /^([a-z]\.)+[a-z]?\.?$/.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
 const initials = n => (n.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || ['?']).slice(0,2).map(w => w[0].toUpperCase()).join('');
 
 function openTransfers(){ go('Transferencias', () => showTransfers('t'), {kebab:true}); }
@@ -920,7 +920,7 @@ function showTransferConfirm(d){
     <div class="stack" style="padding-bottom:8px">
       <div class="gbx"><p class="hint" style="margin:0;font-weight:800;color:#000">Vas a transferir</p><p class="big">${esc(money(d.a))}</p></div>
       <div class="gbx"><p class="hint" style="margin:0;font-weight:800;color:#000">Cuenta de origen</p><p style="font-weight:400;margin-top:2px">${esc(accInfo(d.origin).label)}</p></div>
-      <div class="card" style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px">
+      <div class="gbx" style="display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px 16px">
         <span class="av">${esc(initials(t.name))}</span>
         <span style="min-width:0">
           <p style="font-weight:800">${esc(t.name)}</p>
@@ -929,16 +929,21 @@ function showTransferConfirm(d){
           <p class="hint" style="margin:2px 0 0;word-break:break-all">CBU/CVU: ${esc(t.cbu)}</p>
         </span>
       </div>
+      ${t.own ? '' : '<label class="chk"><input id="agenda" type="checkbox" checked> Agregar a agenda</label>'}
+      <div id="refinBox"><label class="lbl" for="refin">Referencia del contacto</label>
+        <input id="refin" class="inp" maxlength="40" autocomplete="off" placeholder="Ingresá la referencia del contacto" value="${esc(niceName(t.name))}"></div>
       <div><label class="lbl" for="motivo">Motivo de la transferencia <span class="ast">*</span></label>
         <select id="motivo" class="inp">${MOTIVOS.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
-      <div><label class="lbl" for="refin">Referencia de la transferencia</label>
-        <input id="refin" class="inp" maxlength="40" autocomplete="off" placeholder="Ingresá la referencia de la transferencia"></div>
+      <div><label class="lbl" for="reftr">Referencia de la transferencia</label>
+        <input id="reftr" class="inp uline thinref" maxlength="40" autocomplete="off" placeholder="Ingresá la referencia de la transferencia"></div>
     </div>
     <div class="footbar"><button id="ok" class="btn btn-orange">Confirmar</button></div>`, false, {kebab:true, back:() => go('Transferencias', () => showNewTransfer(d.vals), {kebab:true, back:backToList})});
 
   $('#sheetHead').classList.add('rnd'); sheetBody.style.background = '#fff'; $('.footbar', sheetBody).style.background = '#fff';
+  const ag = $('#agenda');
+  if(ag) ag.onchange = () => { $('#refinBox').hidden = !ag.checked; };
   $('#ok').onclick = () => {
-    const motivo = $('#motivo').value, referencia = $('#refin').value.trim();
+    const motivo = $('#motivo').value;   // agenda y referencias son solo decorativas: no se guardan
     $('#ok').disabled = true; $('#ok').innerHTML = '<span class="spin sm" aria-label="Procesando"></span>';
     const rev = sheetRev;
     setTimeout(() => {
@@ -947,17 +952,17 @@ function showTransferConfirm(d){
       setTimeout(() => {
         if(rev2 !== sheetRev) return;
         if(d.a > accState(d.origin).balance){ toast('Saldo insuficiente.'); return showNewTransfer(d.vals); }
-        showTransferSuccess(commitTransfer(d, motivo, referencia));
+        showTransferSuccess(commitTransfer(d, motivo));
       }, LOAD_MS + 800);
     }, 900);
   };
 }
 
-function commitTransfer(d, motivo, referencia){
+function commitTransfer(d, motivo){
   const op = op8(), t = d.to;
   const mv = addMove({
     acc:d.origin, op, kind:'transfer_out', title:'Transferencia a ' + t.name, name:t.name, ref:t.ref, refType:t.type,
-    concept:referencia, amount:-d.a, motivo, referencia, txid:hex32(),
+    amount:-d.a, motivo, txid:hex32(),
     to:{name:t.name, bank:t.bank, cuit:t.cuit, cbu:t.cbu},
     from:{name:SENDER.name, cuit:SENDER.cuit, bank:BANK_ME}
   });
@@ -982,7 +987,7 @@ function showTransferSuccess(mv){
       <div class="footbar">
         <div class="pillbar">
           <button id="okShare">${icon('share', 18)}Compartir</button>
-          <button id="okComp">${icon('cal', 18)}Comprobante</button>
+          <button id="okComp">${icon('doc', 18)}Comprobante</button>
         </div>
         <button id="okHome" class="btn btn-orange">Ir al inicio</button>
       </div>
@@ -1006,7 +1011,7 @@ function drawTransferReceipt(m){
   $('#receiptTitle').textContent = 'Transferencia Inmediata';
   $('#receiptBody').innerHTML = `
     <div class="rc">
-      <div class="rlogo">Nueva BNA<i>+</i></div>
+      <div class="rlogo">${rlogoHtml()}</div>
       ${f('Operación', 'Transferencia Inmediata')}
       ${f('Monto', money(Math.abs(m.amount)))}
       <h3>De:</h3>
@@ -1072,16 +1077,27 @@ function receiptFields(m){
   L.push(['@','Finalizada'], ['Número de operación', m.op], ['Número de transacción', m.txid || ''], ['Fecha', fmtNum(new Date(m.ts))]);
   return L;
 }
-function receiptCanvas(m){
+const RL_DEFAULTS = {h:36, dx:0, dy:0};
+const rlCfg = () => Object.assign({}, RL_DEFAULTS, state.rlogo || {});
+const rlogoImg = c => '<img src="' + c.src + '" alt="Logo" style="display:block;width:auto;height:' + c.h + 'px;max-width:260px;object-fit:contain;transform:translate(' + c.dx + 'px,' + c.dy + 'px)">';
+const rlogoHtml = () => (state.rlogo && state.rlogo.src) ? rlogoImg(rlCfg()) : 'Nueva BNA<i>+</i>';
+const loadImg = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+function receiptCanvas(m, logo){
   const W = 900, P = 56, FONT = 'Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', rows = receiptFields(m);
-  let H = 200; rows.forEach(r => H += r[0] === '#' ? 78 : 86); H += 130;
+  const RS = 2.2, rc = rlCfg(), hh = logo ? Math.round(rc.h * RS) : 0, LH = logo ? Math.max(120, hh + 50) : 120;
+  let H = 200 + (LH - 120); rows.forEach(r => H += r[0] === '#' ? 78 : 86); H += 130;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   x.fillStyle = '#fff'; x.fillRect(0,0,W,H);
   x.textAlign = 'left';
-  x.font = '800 56px ' + FONT; x.fillStyle = '#2A8FC8'; x.fillText('Nueva BNA', P, P + 60);
-  const lw = x.measureText('Nueva BNA').width; x.fillStyle = '#F28A3C'; x.fillText('+', P + lw, P + 60);
-  let y = P + 120;
+  if(logo){
+    const lw2 = Math.round(logo.naturalWidth * hh / logo.naturalHeight);
+    x.drawImage(logo, P + Math.round(rc.dx * RS), P + Math.round((LH - 50 - hh) / 2) + 8 + Math.round(rc.dy * RS), lw2, hh);
+  }else{
+    x.font = '800 56px ' + FONT; x.fillStyle = '#2A8FC8'; x.fillText('Nueva BNA', P, P + 60);
+    const lw = x.measureText('Nueva BNA').width; x.fillStyle = '#F28A3C'; x.fillText('+', P + lw, P + 60);
+  }
+  let y = P + LH;
   rows.forEach(([k,v]) => {
     if(k === '#'){ y += 28; x.font = '700 36px ' + FONT; x.fillStyle = '#38485a'; x.fillText(v, P, y + 30); y += 50; return; }
     x.font = '500 24px ' + FONT; x.fillStyle = '#8996a3'; x.fillText(k, P, y + 24);
@@ -1120,7 +1136,8 @@ async function pdfFromJpeg(blob, w, h){
 }
 async function receiptFile(m, kind){
   try{ await document.fonts.ready; }catch(e){}
-  const c = receiptCanvas(m), base = 'comprobante-' + m.op;
+  const logo = (state.rlogo && state.rlogo.src) ? await loadImg(state.rlogo.src) : null;
+  const c = receiptCanvas(m, logo), base = 'comprobante-' + m.op;
   if(kind === 'png') return new File([await toBlob(c,'image/png')], base + '.png', {type:'image/png'});
   const jb = await toBlob(c, 'image/jpeg', .92);
   if(kind === 'jpg') return new File([jb], base + '.jpg', {type:'image/jpeg'});
@@ -1374,6 +1391,7 @@ function showSecret(){
       <button id="sAv" class="opt"><span class="ic">${icon('user')}</span><span><b class="block" style="color:var(--navy)">Avatar del saludo</b><span class="hint block" style="margin-top:2px">${state.avatar && state.avatar.src ? 'Imagen personalizada junto al "Hola".' : 'Cambiá la imagen que aparece junto al "Hola".'}</span></span></button>
       <button id="sLg" class="opt"><span class="ic">${icon('image')}</span><span><b class="block" style="color:var(--navy)">Título del inicio de sesión</b><span class="hint block" style="margin-top:2px">${state.logo && state.logo.mode === 'image' ? 'Imagen personalizada en el inicio de sesión.' : state.logo ? 'Texto personalizado: ' + esc(state.logo.text) : 'Cambiá el texto o poné una imagen en vez de "Nueva BNA+".'}</span></span></button>
       <button id="sHLg" class="opt"><span class="ic">${icon('image')}</span><span><b class="block" style="color:var(--navy)">Logo del menú principal</b><span class="hint block" style="margin-top:2px">${state.hlogo && state.hlogo.src ? 'Imagen personalizada arriba a la izquierda.' : 'Reemplazá "Nueva BNA+" de arriba por tu imagen.'}</span></span></button>
+      <button id="sRLg" class="opt"><span class="ic">${icon('image')}</span><span><b class="block" style="color:var(--navy)">Logo del comprobante</b><span class="hint block" style="margin-top:2px">${state.rlogo && state.rlogo.src ? 'Imagen personalizada arriba a la izquierda del comprobante.' : 'Reemplazá "Nueva BNA+" del comprobante por tu imagen.'}</span></span></button>
       <button id="sSplash" class="opt"><span class="ic">${icon('image')}</span><span><b class="block" style="color:var(--navy)">Pantalla de arranque</b><span class="hint block" style="margin-top:2px">${state.splash ? 'Imagen personalizada antes del inicio de sesión.' : 'Subí una imagen que se ve unos segundos al abrir la app.'}</span></span></button>
       <button id="sCt" class="opt"><span class="ic">${icon('plus')}</span><span><b class="block" style="color:var(--navy)">Contactos ficticios (${state.contacts.length})</b><span class="hint block" style="margin-top:2px">Pegá los datos y la app los ordena sola.</span></span></button>
       <button id="sPw" class="opt"><span class="ic">${icon('lock')}</span><span><b class="block" style="color:var(--navy)">Contraseña de acceso</b><span class="hint block" style="margin-top:2px">Cambiala o volvé a la original.</span></span></button>
@@ -1389,7 +1407,7 @@ function showSecret(){
   $('#sAv').onclick = showAvatar;
   $('#sReset').onclick = resetSim;
   $('#sLg').onclick = showLogoAdmin;
-  $('#sSplash').onclick = showSplashAdmin; $('#sHLg').onclick = showHeaderLogoAdmin;
+  $('#sSplash').onclick = showSplashAdmin; $('#sHLg').onclick = showHeaderLogoAdmin; $('#sRLg').onclick = showReceiptLogoAdmin;
   $('#sCt').onclick = showContactsAdmin;
   $('#sPw').onclick = showPassword;
   $('#sNa').onclick = showNaAdmin; $('#sBal').onclick = showBalances; $('#sNote').onclick = showNotesAdmin; $('#sOut').onclick = () => lock();
@@ -1995,6 +2013,59 @@ function showHeaderLogoAdmin(){
   $('#hlDef').onclick = () => { delete state.hlogo; save(); applyHeaderLogo(); toast('Volvió el logo original.'); showSecret(); };
 }
 
+/* ---------- Logo del comprobante (arriba a la izquierda, también en PDF/JPG/PNG) ---------- */
+function showReceiptLogoAdmin(){
+  const c = rlCfg();
+  const rng = (id, label) => `<div><div class="rnghead"><label class="lbl" for="${id}" style="margin:0">${label}</label><b id="${id}V"></b></div><input id="${id}" class="rng" type="range"></div>`;
+  setSheet('Logo del comprobante', `
+    <form id="f" class="stack" novalidate>
+      <div class="callout">Es la imagen que aparece arriba a la izquierda en los comprobantes, en lugar de "Nueva BNA+". También sale en el PDF y en las imágenes que se comparten. Si no elegís ninguna, se muestra el texto original. Queda solo en este dispositivo.</div>
+      <div style="background:#fff;border:1.5px solid #DCE6FA;border-radius:16px;padding:18px;min-height:76px;overflow:hidden"><div id="rlPrev" class="rc" style="margin:0;padding:0;box-shadow:none;overflow:visible"><div class="rlogo"></div></div></div>
+      <input id="rlFile" type="file" accept="image/*" hidden>
+      <button id="rlPick" class="btn btn-primary" type="button">Elegir imagen</button>
+      ${rng('rlH','Tamaño (alto)')}
+      ${rng('rlDx','Mover a los costados')}
+      ${rng('rlDy','Mover arriba y abajo')}
+      <p class="hint" style="margin:0">Los cambios se aplican al tocar Guardar.</p>
+      <p id="err" class="err" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Guardar</button>
+      <button id="rlDef" class="btn btn-ghost" type="button">Volver al logo original</button>
+    </form>`, false, {back:showSecret});
+  const setRange = (id, min, max, val) => { const r = $('#' + id); r.min = min; r.max = max; r.step = 1; r.value = val; };
+  const ranges = [['rlH','h',20,80,v => v + ' px'], ['rlDx','dx',-20,200,v => v], ['rlDy','dy',-30,30,v => v]];
+  ranges.forEach(([id,k,mn,mx]) => setRange(id, mn, mx, c[k]));
+  const draw = () => {
+    $('#rlPrev .rlogo').innerHTML = c.src ? rlogoImg(c) : 'Nueva BNA<i>+</i>';
+    ranges.forEach(([id,k,,,fmt]) => { $('#' + id + 'V').textContent = fmt(c[k]); });
+    $('#rlPick').textContent = c.src ? 'Cambiar imagen' : 'Elegir imagen';
+  };
+  ranges.forEach(([id,k]) => { $('#' + id).oninput = e => { c[k] = +e.target.value; draw(); }; });
+  draw();
+  const file = $('#rlFile');
+  $('#rlPick').onclick = () => file.click();
+  file.onchange = async () => {
+    const f = file.files && file.files[0]; if(!f) return;
+    try{
+      c.src = await resizeLogo(f); c.h = 36; c.dx = 0; c.dy = 0;
+      ranges.forEach(([id,k,mn,mx]) => setRange(id, mn, mx, c[k]));
+      draw(); setErr(''); toast('Imagen cargada. Ajustala y tocá Guardar.');
+    }catch(e){ toast('No se pudo leer esa imagen. Probá con otra (JPG o PNG).'); }
+    file.value = '';
+  };
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    if(!c.src) return setErr('Elegí una imagen primero.');
+    const before = state.rlogo;
+    state.rlogo = Object.assign({}, c);
+    save();
+    let kept = false;
+    try{ kept = ((JSON.parse(localStorage.getItem(LS_KEY) || '{}').rlogo || {}).src || null) === c.src; }catch(err){}
+    if(!kept){ state.rlogo = before; save(); return setErr('La imagen es muy pesada para guardarla. Probá con una más chica.'); }
+    toast('Logo guardado.'); showSecret();
+  };
+  $('#rlDef').onclick = () => { delete state.rlogo; save(); toast('Volvió el logo original.'); showSecret(); };
+}
+
 /* ---------- Instalar como app ---------- */
 let installEv = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
@@ -2077,7 +2148,7 @@ $('#tabW').onclick = () => setTab('W');
 $('#tabB').onclick = () => setTab('B');
 $('#nHome').onclick = () => { setTab('W'); window.scrollTo({top:0, behavior:'smooth'}); };
 $('#nCards').onclick = () => { setTab('B'); window.scrollTo({top:0, behavior:'smooth'}); };
-$('#nAct').onclick = () => go('Actividad', () => showActivity());
+$('#nAct').onclick = () => go('Historial', () => showActivity());
 $('#nMore').onclick = () => unavail();
 $('#nQr').onclick = () => go('Pagar', () => showPay());
 $('#bellBtn').onclick = () => toast('No tenés notificaciones nuevas.');
@@ -2128,13 +2199,9 @@ $('#sheetKebab').innerHTML = icon('kebab', 22);
 $('#sheetKebab').onclick = () => unavail();
 $('#receiptBack').onclick = closeReceipt;
 $('#eye').onclick = () => { hidden = !hidden; renderHome(); };
-$('#history').onclick = e => {
-  const b = e.target.closest('.mv');
-  if(b) showReceipt(b.dataset.id);
-};
 function resetSim(){
   if(confirm('¿Reiniciar la simulación? Los saldos vuelven a $30.700,00 y $4.280,00, y se borra el historial.')){
-    state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes, splash:state.splash, avatar:state.avatar, logo:state.logo, naMsg:state.naMsg, hlogo:state.hlogo}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
+    state = Object.assign(fresh(), {contacts:state.contacts, profile:state.profile, notes:state.notes, splash:state.splash, avatar:state.avatar, logo:state.logo, naMsg:state.naMsg, hlogo:state.hlogo, rlogo:state.rlogo}); activeId = 'a1'; sc.scrollTo({left:0}); save(); closeSheet(); closeReceipt(); renderHome(); toast('Simulación reiniciada.');
   }
 }
 document.addEventListener('keydown', e => {
@@ -2259,14 +2326,15 @@ const ACT_KINDS = {all:null, out:['transfer_out'], in:['transfer_in','loan'], pa
 function showActivity(open){
   const ks = ACT_KINDS[actFilter], list = state.moves.filter(m => !ks || ks.includes(m.kind));
   const chips = [['all','Todas'],['out','Enviadas'],['in','Recibidas'],['pay','Pagos']].map(([k,t]) => `<button class="chip ${k === actFilter ? 'on' : ''}" data-f="${k}">${t}</button>`).join('');
-  setSheet('Actividad', `
-    <div class="actbar"><button id="aFil">${icon('filter', 18)}Filtrar</button><button id="aCal" aria-label="Fechas">${icon('cal', 20)}</button></div>
+  setSheet('Historial', `
+    <div class="actbar"><button id="aFil">${icon('sliders', 20)}Filtrar</button><button id="aCal" aria-label="Eliminar">${icon('trash', 20)}</button></div>
     <div id="aChips" class="achips" ${open ? '' : 'hidden'}>${chips}</div>
-    <h2 class="sec-title" style="padding-top:10px">Listado de transacciones</h2>
+    <div style="background:#fff;border-radius:18px;margin:12px 16px 16px;overflow:hidden;box-shadow:0 1px 6px rgba(11,58,99,.07)">
+    <h2 class="sec-title" style="padding-top:16px">Listado de transacciones</h2>
     <div id="actList">${list.map((m,i) => `
       <button class="ai" data-id="${esc(m.id)}" style="animation-delay:${Math.min(i,10) * 45}ms">
         <span class="tx"><p>Actividad: ${esc(m.title)}</p><p>Referencia: ${esc(m.referencia || '')}</p><p>Fecha: ${esc(new Date(m.ts).toLocaleDateString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric'}))}</p><p>Monto: ${esc(money(Math.abs(m.amount)))}</p><p>Estado: <span class="st">Finalizada</span></p></span>${icon('chev', 20)}
-      </button>`).join('') || '<div class="empty">Todavía no hay transacciones.</div>'}</div>`, false);
+      </button>`).join('') || '<div class="empty">Todavía no hay transacciones.</div>'}</div></div>`, false);
   $('#aFil').onclick = () => { const c = $('#aChips'); c.hidden = !c.hidden; };
   $('#aCal').onclick = () => unavail();
   $('#aChips').onclick = e => { const b = e.target.closest('[data-f]'); if(b){ actFilter = b.dataset.f; showActivity(true); } };
