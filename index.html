@@ -2184,7 +2184,7 @@ function setTab(t){
   addEventListener('resize', sync); sync();
 }
 $('#nHome').onclick = () => { setTab('W'); window.scrollTo({top:0, behavior:'smooth'}); };
-$('#nCards').onclick = () => { setTab('B'); window.scrollTo({top:0, behavior:'smooth'}); };
+$('#nCards').onclick = () => unavail();
 $('#nAct').onclick = () => go('Historial', () => showActivity());
 $('#nMore').onclick = () => unavail();
 $('#bellBtn').onclick = () => toast('No tenés notificaciones nuevas.');
