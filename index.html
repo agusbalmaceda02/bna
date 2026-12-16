@@ -14,7 +14,7 @@
 <title>Nueva BNA+</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --stamp-h: 0px;
@@ -106,6 +106,7 @@
   .lhead{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--sky);color:#fff}
   .lhead button{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
   .lhead h1{font-size:18px;font-weight:800;color:#fff}
+  .lhead.rnd{border-radius:0 0 26px 26px}
   .lhead.ctr{position:relative}
   .lhead.ctr h1{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
   .lhead.ctr button{position:relative;z-index:1}
@@ -160,6 +161,24 @@
   .newtr{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;background:#fff;text-align:left;font-weight:700;font-size:16px;color:var(--ink);border-bottom:1px solid #E1E8EF}
   .newtr svg{color:var(--orange-d)}
   .newtr:active{background:#FFF3EA}
+  .tband{flex:none;height:150px;background:#fff;position:relative}
+  .tband::after{content:"";position:absolute;left:0;right:0;top:0;bottom:28px;background:var(--sky);border-radius:0 0 28px 28px}
+  .tcard{flex:1 0 auto;position:relative;z-index:2;background:#fff;padding:26px 24px calc(18px + env(safe-area-inset-bottom,0px))}
+  .tcard .amtcard{margin-top:-151px;background:#fff;box-shadow:0 4px 16px rgba(11,58,99,.18);padding:26px 16px 22px}
+  .ast{color:var(--orange-d)}
+  #sheet.tsec .big,.tcard .amtcard input,.tcard .amtcard .line .dol{font-family:'Roboto','Helvetica Neue',Helvetica,Arial,sans-serif}
+  .tcard .amtcard input,.tcard .amtcard .line .dol{color:#3f4851;font-weight:400}
+  .inp.uline{border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;padding:10px 2px;box-shadow:none}
+  .inp.uline:focus{border-bottom-color:var(--orange-d);box-shadow:none}
+  .tgl input[role=switch]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:46px;height:26px;margin:0;border-radius:13px;background:#C9D6E2;transition:background .2s;cursor:pointer}
+  .tgl input[role=switch]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+  .tgl input[role=switch]:checked{background:var(--orange-d)}
+  .tgl input[role=switch]:checked::after{transform:translateX(20px)}
+  #sheet.tsec .lbl,#sheet.tsec .big,#sheet.tsec .reflbl,#sheet.tsec .nm,#sheet.tsec .amtcard label{color:#3f4851}
+  #sheet.tsec .big{font-weight:500}
+  #sheet.tsec h2,#sheet.tsec .gbx .hint{color:#3f4851!important}
+  #sheet.tsec .lhead h1{color:#fff!important}
+  .gbx{background:#F4F5F7;border-radius:14px;padding:14px 12px;text-align:center}
   .gwrap{background:#fff;padding:12px 16px;border-bottom:1px solid #E1E8EF}
   .gbox{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#F4F5F7;border-radius:14px;padding:14px 10px;font-weight:600;font-size:15px;color:#4a5d6f;text-align:center}
   .gbox svg{color:var(--orange-d);flex:none}
@@ -179,9 +198,12 @@
   .kebab{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#5b6b7b;flex:none}
   .amtcard{background:#fff;border-radius:16px;padding:16px;text-align:center}
   .amtcard label{font-size:14px;font-weight:700;color:#44586a}
-  .amtcard .line{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:6px}
-  .amtcard .line span{font-size:30px;font-weight:800;color:var(--muted)}
-  .amtcard input{width:62%;border:0;outline:0;font-size:32px;font-weight:800;font-family:inherit;background:transparent;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .amtcard .line{display:flex;justify-content:center;align-items:center;gap:6px;margin:6px 10px 0;border-bottom:1.5px solid var(--line);padding-bottom:4px}
+  .amtcard .line:focus-within{border-bottom-color:var(--orange-d)}
+  .amtcard .line span{font-size:30px;font-weight:400;color:var(--ink)}
+  .amtcard .line .dol{position:relative;display:inline-block;line-height:1;font-size:32px;font-weight:400;color:var(--ink)}
+  .amtcard .line .dol::after{content:"";position:absolute;left:50%;top:.12em;bottom:.12em;width:.06em;min-width:1.5px;background:currentColor;transform:translateX(-50%)}
+  .amtcard input{width:5ch;text-align:center;max-width:100%;border:0;outline:0;font-size:32px;font-weight:400;font-family:inherit;background:transparent;font-variant-numeric:tabular-nums;color:var(--ink)}
   .tgl{display:flex;align-items:center;gap:10px;font-weight:600;color:#44586a}
   .tgl input{width:42px;height:24px;accent-color:var(--sky-dd)}
   .footbar{position:sticky;bottom:0;margin-top:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--blue-50)}
@@ -229,7 +251,7 @@
   /* Inicio de sesión */
   #login{position:fixed;top:var(--stamp-h);bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:55;background:#fff;display:flex;flex-direction:column;overflow-y:auto}
   #login[hidden]{display:none}
-  .lg-top{flex:none;overflow:hidden;height:210px;background:linear-gradient(180deg,#2D9CDB 0%,#7CC8EE 100%);display:flex;align-items:center;justify-content:center}
+  .lg-top{flex:none;overflow:hidden;height:240px;background:linear-gradient(180deg,#2D9CDB 0%,#7CC8EE 100%);display:flex;align-items:center;justify-content:center}
   .lg-logo{color:#fff;font-size:42px;font-weight:800;letter-spacing:-.03em}
   .lg-logo i{font-style:normal;color:var(--orange)}
   .lg-card{flex:1 0 auto;margin-top:-34px;background:#fff;border-radius:28px 28px 0 0;padding:26px 24px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
@@ -667,7 +689,11 @@ function setSheet(title, html, focusInput=true, opts={}){
   $('#sheetTitle').textContent = title;
   $('#sheetHead').hidden = opts.head === false;
   $('#sheetHead').classList.toggle('ctr', title === 'Transferencias');
+  sheet.classList.toggle('tsec', title.startsWith('Transferencia'));
+  $('#sheetHead').classList.remove('rnd');
   $('#sheetKebab').hidden = !opts.kebab;
+  sheetBody.style.background = opts.white ? '#fff' : '';
+  sheetBody.style.background = '';
   sheetBody.innerHTML = html;
   sheet.hidden = false;
   sheetBody.scrollTop = 0;
@@ -830,29 +856,34 @@ function showTransfers(tab='t'){
 function showNewTransfer(v={}){
   const origin = v.origin || activeId;
   setSheet('Transferencias', `
-    <form id="f" class="stack" novalidate>
+    <div class="tband"></div>
+    <form id="f" class="stack tcard" novalidate>
       <div class="amtcard">
-        <label for="amt">Ingresá el monto *</label>
-        <div class="line"><span>$</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(v.amt || '')}"></div>
+        <label for="amt">Ingresá el monto <span class="ast">*</span></label>
+        <div class="line"><span class="dol" aria-hidden="true">$</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(v.amt || '')}"></div>
       </div>
       <div>
-        <label class="lbl" for="orig">Cuenta de origen *</label>
+        <label class="lbl" for="orig">Cuenta de origen <span class="ast">*</span></label>
         <select id="orig" class="inp">
           ${ACCS.map(a => `<option value="${a.id}" ${a.id === origin ? 'selected' : ''}>${esc(a.label)}, ${esc(money(accState(a.id).balance))}</option>`).join('')}
         </select>
       </div>
       <div>
-        <label class="lbl" for="dest">Cuenta destino *</label>
-        <input id="dest" class="inp" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="Alias, CBU o CVU" value="${esc(v.dest || '')}">
+        <label class="lbl" for="dest">Cuenta destino <span class="ast">*</span></label>
+        <input id="dest" class="inp uline" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="Alias, CBU o CVU" value="${esc(v.dest || '')}">
       </div>
       <label class="tgl"><input id="prog" type="checkbox" role="switch"> Programar</label>
       <p id="err" class="err" role="alert"></p>
       <button id="go" class="btn btn-orange" type="submit" disabled>Continuar</button>
-    </form>`, true, {back:backToList, kebab:true});
+    </form>`, true, {back:backToList, kebab:true, white:true});
 
-  const upd = () => { $('#go').disabled = !($('#amt').value.trim() && $('#dest').value.trim()); };
+  const upd = () => {
+    let v = $('#amt').value.replace(/[^\d.,]/g, ''); const k = v.search(/[.,]/);
+    if(k >= 0) v = v.slice(0, k + 1) + v.slice(k + 1).replace(/[.,]/g, '').slice(0, 2);
+    if(v !== $('#amt').value) $('#amt').value = v;
+    $('#go').disabled = !($('#amt').value.trim() && $('#dest').value.trim()); $('#amt').style.width = Math.max(5, $('#amt').value.length + 1) + 'ch'; };
   $('#amt').oninput = upd; $('#dest').oninput = upd; upd();
-  $('#prog').onchange = e => { if(e.target.checked){ e.target.checked = false; unavail(); } };
+  $('#prog').onchange = e => { if(e.target.checked){ const t = e.target; unavail(); setTimeout(() => { t.checked = false; }, 350); } };
   $('#f').onsubmit = e => {
     e.preventDefault();
     const vals = {amt:$('#amt').value, dest:$('#dest').value, origin:$('#orig').value};
@@ -887,8 +918,8 @@ function showTransferConfirm(d){
   const t = d.to;
   setSheet('Transferencias', `
     <div class="stack" style="padding-bottom:8px">
-      <div style="text-align:center"><p class="hint" style="margin:0">Vas a transferir</p><p class="big">${esc(money(d.a))}</p></div>
-      <div style="text-align:center"><p class="hint" style="margin:0">Cuenta de origen</p><p style="font-weight:800">${esc(accInfo(d.origin).label)}</p></div>
+      <div class="gbx"><p class="hint" style="margin:0;font-weight:800;color:#000">Vas a transferir</p><p class="big">${esc(money(d.a))}</p></div>
+      <div class="gbx"><p class="hint" style="margin:0;font-weight:800;color:#000">Cuenta de origen</p><p style="font-weight:400;margin-top:2px">${esc(accInfo(d.origin).label)}</p></div>
       <div class="card" style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px">
         <span class="av">${esc(initials(t.name))}</span>
         <span style="min-width:0">
@@ -898,13 +929,14 @@ function showTransferConfirm(d){
           <p class="hint" style="margin:2px 0 0;word-break:break-all">CBU/CVU: ${esc(t.cbu)}</p>
         </span>
       </div>
-      <div><label class="lbl" for="motivo">Motivo de la transferencia *</label>
+      <div><label class="lbl" for="motivo">Motivo de la transferencia <span class="ast">*</span></label>
         <select id="motivo" class="inp">${MOTIVOS.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
       <div><label class="lbl" for="refin">Referencia de la transferencia</label>
         <input id="refin" class="inp" maxlength="40" autocomplete="off" placeholder="Ingresá la referencia de la transferencia"></div>
     </div>
     <div class="footbar"><button id="ok" class="btn btn-orange">Confirmar</button></div>`, false, {kebab:true, back:() => go('Transferencias', () => showNewTransfer(d.vals), {kebab:true, back:backToList})});
 
+  $('#sheetHead').classList.add('rnd'); sheetBody.style.background = '#fff'; $('.footbar', sheetBody).style.background = '#fff';
   $('#ok').onclick = () => {
     const motivo = $('#motivo').value, referencia = $('#refin').value.trim();
     $('#ok').disabled = true; $('#ok').innerHTML = '<span class="spin sm" aria-label="Procesando"></span>';
