@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#38A6DF">
+<meta name="theme-color" content="#2B93CC">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -18,8 +18,8 @@
 <style>
   :root{
     --stamp-h: 0px;
-    --sky:#38A6DF; --sky-d:#2A8FC8; --sky-dd:#1F78AD;
-    --navy:#0B3A63; --blue-700:#1F78AD; --blue-600:#1F78AD; --blue-500:#2A8FC8;
+    --sky-l:#4BAAE0; --sky:#2B93CC; --sky-d:#2080B5; --sky-dd:#186A9A;
+    --navy:#0B3A63; --blue-700:#186A9A; --blue-600:#186A9A; --blue-500:#2080B5;
     --blue-100:#E3F2FB; --blue-50:#EFF1F3; --ink:#1b2a3a; --muted:#5b6b7b; --line:#C9D6E2;
     --orange:#F28A3C; --orange-d:#E8691A; --pos:#0E8F5B; --neg:#B3261E;
   }
@@ -49,6 +49,7 @@
   .accts{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:16px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .accts::-webkit-scrollbar{display:none}
   .acct{flex:none;width:calc(100% - 56px);scroll-snap-align:start;background:#fff;border-radius:20px;padding:16px;box-shadow:0 2px 10px rgba(11,58,99,.08)}
+  .acct .bal{margin-bottom:12px}
   .acct .share{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--sky-dd);padding:6px 0 6px 8px}
   .dots{display:flex;justify-content:center;gap:8px;margin-top:8px}
   .dots button{position:relative;width:8px;height:8px;border-radius:4px;background:#B8C6D3;padding:0;transition:width .2s}
@@ -57,10 +58,21 @@
   .pill{display:inline-block;border:1.5px solid #8aa0b3;border-radius:999px;padding:4px 16px;font-size:14px;color:#44586a;font-weight:600}
   .bal{font-size:34px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink)}
 
-  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 16px;margin-top:16px}
-  .tile{background:#fff;border-radius:16px;padding:12px 4px 10px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;font-weight:600;font-size:12.5px;line-height:1.2;text-align:center;color:#33465a;box-shadow:0 1px 6px rgba(11,58,99,.07)}
+  /* El celeste baja por detrás de las cuentas y llega hasta la mitad de la primera fila de botones */
+  /* Degradé continuo (de celeste más clarito al normal) que cruza el encabezado y la zona de cuentas; --hh y --tot los calcula el JS */
+  #app.onW .top{border-radius:0;background:var(--sky) linear-gradient(180deg,var(--sky-l),var(--sky)) 0 0/100% var(--tot,100%) no-repeat}
+  .bluezone{position:relative;padding-bottom:72px;background:var(--sky) linear-gradient(180deg,var(--sky-l),var(--sky)) 0 calc(var(--hh,0px) * -1)/100% var(--tot,100%) no-repeat}
+  /* Panel claro con las esquinas de arriba redondeadas, por encima del celeste */
+  .bluezone::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:var(--blue-50);border-radius:26px 26px 0 0}
+  .bluezone .dots button{background:rgba(255,255,255,.5)}
+  .bluezone .dots button.on{background:#fff}
+  #tilesW{margin-top:-58px;position:relative}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;padding:0 16px;margin-top:16px}
+  /* Botón: recuadro blanco solo con el ícono; el texto va por fuera, abajo y en negrita */
+  .tile{display:flex;flex-direction:column;align-items:center;gap:7px;font-weight:800;font-size:12.5px;line-height:1.2;text-align:center;color:#33465a}
+  .tile .tb{width:100%;height:64px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 6px rgba(11,58,99,.07)}
   .tile svg{color:var(--orange-d);flex:none}
-  .tile:active{transform:scale(.97);background:#FFF3EA}
+  .tile:active .tb{background:#FFF3EA}
 
   .debt{margin:16px 16px 0;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px}
   .btn-sm{background:var(--sky-dd);color:#fff;font-weight:800;font-size:13px;padding:10px 14px;border-radius:12px;white-space:nowrap}
@@ -81,7 +93,7 @@
   .benef .r button{margin-top:10px;background:var(--orange-d);color:#fff;font-weight:800;font-size:13px;padding:10px 12px;border-radius:10px;width:100%}
 
   .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:30;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px))}
-  .nav .bar{position:relative;background:#fff;border-radius:22px;box-shadow:0 4px 20px rgba(11,58,99,.18);display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:center;height:64px}
+  .nav .bar{position:relative;background:#fff;border-radius:22px;box-shadow:0 4px 20px rgba(11,58,99,.18);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;height:64px}
   .nav .bar>button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:700;color:#4a5d6f;height:100%;justify-content:center;position:relative}
   .nav .bar>button.on{color:var(--ink)}
   .nav .bar>button.on::after{content:"";position:absolute;left:22%;right:22%;bottom:6px;height:3px;border-radius:2px;background:var(--orange)}
@@ -226,11 +238,14 @@
   .rc{position:relative;overflow:hidden;background:#fff;margin:12px;border-radius:16px;padding:18px 18px 22px;box-shadow:0 2px 10px rgba(11,58,99,.08)}
   .rc .rlogo{position:relative;font-size:26px;font-weight:800;color:var(--sky-d);letter-spacing:-.02em}
   .rc .rlogo i{font-style:normal;color:var(--orange)}
-  .rc .f{margin-top:14px;position:relative}
+  .rc .f{padding:7px 0;position:relative}
+  .rc .rlogo + .f{margin-top:7px}
+  .rc .f + .f{border-top:1px solid #E6EBF0}
   .rc .f small{display:block;font-size:12.5px;color:#8996a3}
+  .rc .f.fd{display:flex;justify-content:space-between;align-items:center}
   .rc .f b{display:block;font-size:15px;font-weight:700;color:#38485a;word-break:break-word}
   .rc h3{margin-top:20px;font-size:17px;font-weight:700;color:#38485a;position:relative}
-  .rc .chip-ok{display:inline-block;background:#CDE7C9;color:#2E6B26;font-weight:700;font-size:12.5px;padding:4px 12px;border-radius:8px;margin-top:4px}
+  .rc .chip-ok{display:inline-block;background:#CDE7C9;color:#3A4F3A;font-weight:400;font-size:12.5px;padding:4px 12px;border-radius:8px;margin-top:4px}
   .rc .hx{font-size:13px;word-break:break-all}
   .ghostbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-weight:800;color:#4a5d6f;margin-bottom:8px}
   .ghostbtn svg{color:var(--orange-d)}
@@ -258,7 +273,7 @@
   /* Inicio de sesión */
   #login{position:fixed;top:var(--stamp-h);bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:55;background:#fff;display:flex;flex-direction:column;overflow-y:auto}
   #login[hidden]{display:none}
-  .lg-top{flex:none;overflow:hidden;height:240px;background:linear-gradient(180deg,#2D9CDB 0%,#7CC8EE 100%);display:flex;align-items:center;justify-content:center}
+  .lg-top{flex:none;overflow:hidden;height:240px;background:linear-gradient(180deg,#2388C2 0%,#66B4DE 100%);display:flex;align-items:center;justify-content:center}
   .lg-logo{color:#fff;font-size:42px;font-weight:800;letter-spacing:-.03em}
   .lg-logo i{font-style:normal;color:var(--orange)}
   .lg-card{flex:1 0 auto;margin-top:-34px;background:#fff;border-radius:28px 28px 0 0;padding:26px 24px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
@@ -313,9 +328,9 @@
   .promo .pi{position:absolute;top:18px;left:50%;transform:translateX(-50%);opacity:.9;animation:float 3.6s ease-in-out infinite}
   .promo .lb{font-weight:800;font-size:17px;line-height:1.1;padding:8px 10px;border-radius:12px}
   .promo .pl{background:#fff;color:#44586a;font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px}
-  .p1{background:linear-gradient(160deg,#2D9CDB,#8AD0F2)}.p1 .lb{background:var(--orange-d)}
+  .p1{background:linear-gradient(160deg,#2388C2,#72BCE4)}.p1 .lb{background:var(--orange-d)}
   .p2{background:linear-gradient(160deg,#2b2417,#E8A33C)}.p2 .lb{background:var(--sky-d)}
-  .p3{background:linear-gradient(160deg,#0B3A63,#38A6DF)}.p3 .lb{background:var(--orange-d)}
+  .p3{background:linear-gradient(160deg,#0B3A63,#2B93CC)}.p3 .lb{background:var(--orange-d)}
   .rowc{margin:8px 16px 0;background:#fff;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 10px rgba(11,58,99,.06)}
   .rowc .bi{flex:none;width:44px;height:44px;border-radius:12px;background:#FFF0E3;color:var(--orange-d);display:flex;align-items:center;justify-content:center}
   .rowc b{display:block;color:var(--navy);font-weight:800}.rowc span.t{display:block;color:var(--muted);font-size:13px;margin-top:2px}
@@ -373,26 +388,22 @@
 <body>
 
 
-<main id="app">
+<main id="app" class="onW">
   <header class="top">
     <div class="topbar">
-      <span id="hSp" aria-hidden="true" style="width:44px;height:44px"></span>
+      <span id="hSp" aria-hidden="true" style="width:88px;height:44px"></span>
       <div id="hLogo" class="logo">Nueva BNA<i>+</i></div>
-      <button id="bellBtn" aria-label="Notificaciones"></button>
+      <span style="display:flex;align-items:center"><button id="bellBtn" aria-label="Notificaciones"></button><button id="helpBtn" aria-label="Ayuda"></button></span>
     </div>
     <div class="hello">
       <span class="who"><span id="icUser"></span>Hola, <span id="helloName">Alumno</span></span>
       <span><button id="refreshBtn" aria-label="Actualizar saldos"></button><button id="eye" aria-label="Mostrar u ocultar saldo"></button></span>
     </div>
-    <div class="seg" role="tablist" aria-label="Secciones">
-      <button id="tabW" class="on" role="tab" aria-selected="true">Tu billetera</button>
-      <button id="tabB" role="tab" aria-selected="false">Tu banco</button>
-    </div>
   </header>
 
   <div id="tabLoad" class="loadwrap" hidden><div class="spin" role="status" aria-label="Cargando"></div></div>
   <div id="viewW">
-    <section aria-label="Tus cuentas">
+    <section class="bluezone" aria-label="Tus cuentas">
       <div id="acctScroll" class="accts"></div>
       <div id="dots" class="dots" role="tablist" aria-label="Elegir cuenta"></div>
     </section>
@@ -431,7 +442,6 @@
   <div class="bar">
     <button id="nHome" class="on"><span id="nIcHome"></span>Inicio</button>
     <button id="nCards"><span id="nIcCards"></span>Tarjetas</button>
-    <button id="nQr" class="qr" aria-label="Pagar con QR"></button>
     <button id="nAct"><span id="nIcAct"></span>Actividad</button>
     <button id="nMore"><span id="nIcMore"></span>Más</button>
   </div>
@@ -500,6 +510,13 @@ const ICONS = {
   eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
   bell:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',
+  cashOut:'<rect x="2" y="9" width="14" height="10" rx="2"/><circle cx="9" cy="14" r="2"/><path d="M14 10l7-7M16 3h5v5"/>',
+  atm:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M14.2 6.6c0-.9-1-1.5-2.2-1.5s-2.2.6-2.2 1.5 1 1.3 2.2 1.6 2.2.7 2.2 1.6-1 1.5-2.2 1.5-2.2-.6-2.2-1.5M12 3.9v1.2M12 11.3v1.2M6 16h12"/>',
+  busFront:'<rect x="5" y="3" width="14" height="15" rx="2.5"/><path d="M5 11h14M9 6.5h6M7.5 18v2.5M16.5 18v2.5"/><circle cx="8.5" cy="14.5" r=".9"/><circle cx="15.5" cy="14.5" r=".9"/>',
+  dollarCircle:'<circle cx="12" cy="12" r="9"/><g transform="translate(12 12) scale(1.1) translate(-12 -8.2)"><path d="M14.2 6.6c0-.9-1-1.5-2.2-1.5s-2.2.6-2.2 1.5 1 1.3 2.2 1.6 2.2.7 2.2 1.6-1 1.5-2.2 1.5-2.2-.6-2.2-1.5M12 3.9v1.2M12 11.3v1.2"/></g>',
+  plusCircle:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  busQr:'<rect x="2" y="10" width="15" height="10" rx="2"/><path d="M2 15h15M5 20v2.5M14 20v2.5"/><g stroke="#3CBB4B" stroke-width="1.2"><rect x="13.6" y="0.6" width="3.6" height="3.6"/><rect x="19.4" y="0.6" width="3.6" height="3.6"/><rect x="13.6" y="6.4" width="3.6" height="3.6"/><path stroke-width="1.7" d="M15.4 2.4h.01M21.2 2.4h.01M15.4 8.2h.01M19.6 6.8h.01M22.8 6.8h.01M21.2 8.4h.01M19.6 10h.01M22.8 10h.01"/></g>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.2 9.4a2.9 2.9 0 015.6.9c0 1.9-2.8 2.3-2.8 4.1M12 17.6v.01"/>',
   qr:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2M14 19v1M19 14v1"/>',
   home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
   history:'<path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 8v5l3 2"/>',
@@ -512,7 +529,7 @@ const ICONS = {
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-  refresh:'<path d="M20 11a8 8 0 00-14-4M4 4v4h4M4 13a8 8 0 0014 4M20 20v-4h-4"/>',
+  refresh:'<g transform="translate(24 0) scale(-1 1)"><path d="M20 11a8 8 0 00-14-4M4 4v4h4M4 13a8 8 0 0014 4M20 20v-4h-4"/></g>',
   kebab:'<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
@@ -541,8 +558,19 @@ function parseMoney(s){
 const fmtDate = d => d.toLocaleDateString('es-AR', {day:'2-digit', month:'long', year:'numeric'});
 const fmtTime = d => d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false}) + ' hs';
 const fmtShort = d => d.toLocaleString('es-AR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hour12:false});
+const rcDate = d => d.toLocaleDateString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric'});
+const rcTime = d => d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
 const fmtNum = d => d.toLocaleDateString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric'}) + ' ' + d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
-const op8 = () => String(Math.floor(1e7 + Math.random()*9e7));
+const op8num = () => String(Math.floor(1e7 + Math.random()*9e7));
+// A veces (1 de cada 2) el número de operación mezcla dígitos con letras mayúsculas y minúsculas
+const op8 = () => {
+  if(Math.random() < 0.5) return op8num();
+  const D = '0123456789', U = 'ABCDEFGHJKLMNPQRSTUVWXYZ', L = 'abcdefghijkmnopqrstuvwxyz', pick = t => t[Math.floor(Math.random()*t.length)];
+  const c = [pick(U), pick(L), pick(D)];
+  while(c.length < 8) c.push(pick(D + U + L));
+  for(let i = c.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [c[i], c[j]] = [c[j], c[i]]; }
+  return c.join('');
+};
 const hex32 = () => Array.from({length:32}, () => Math.floor(Math.random()*16).toString(16)).join('');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const opNumber = () => String(Math.floor(1e9 + Math.random()*9e9));
@@ -1029,7 +1057,7 @@ function drawTransferReceipt(m){
       <div class="f"><small>Estado</small><span class="chip-ok">Finalizada</span></div>
       ${f('Número de operación', m.op)}
       <div class="f"><small>Número de transacción</small><b class="hx">${esc(m.txid || '')}</b></div>
-      ${f('Fecha', fmtNum(new Date(m.ts)))}
+      <div class="f fd"><small>${esc(rcDate(new Date(m.ts)))}</small><small>${esc(rcTime(new Date(m.ts)))}</small></div>
     </div>
     <div class="footbar">
       <button id="rShare" class="ghostbtn">${icon('share', 18)}Compartir</button>
@@ -1074,7 +1102,7 @@ function receiptFields(m){
     ['Apellido y Nombre', m.from.name], ['CUIT/CUIL', m.from.cuit], ['Cuenta Origen', 'CA $ ' + accInfo(m.acc).num], ['Banco', m.from.bank], ['#','Para:'],
     ['Apellido y Nombre', m.to.name], ['CUIT/CUIL', m.to.cuit], ['CBU/CVU', m.to.cbu], ['Banco', m.to.bank], ['Motivo', m.motivo || 'Varios']];
   if(m.referencia) L.push(['Referencia', m.referencia]);
-  L.push(['@','Finalizada'], ['Número de operación', m.op], ['Número de transacción', m.txid || ''], ['Fecha', fmtNum(new Date(m.ts))]);
+  L.push(['@','Finalizada'], ['Número de operación', m.op], ['Número de transacción', m.txid || ''], ['~', rcDate(new Date(m.ts)), rcTime(new Date(m.ts))]);
   return L;
 }
 const RL_DEFAULTS = {h:36, dx:0, dy:0};
@@ -1094,17 +1122,23 @@ function receiptCanvas(m, logo){
     const lw2 = Math.round(logo.naturalWidth * hh / logo.naturalHeight);
     x.drawImage(logo, P + Math.round(rc.dx * RS), P + Math.round((LH - 50 - hh) / 2) + 8 + Math.round(rc.dy * RS), lw2, hh);
   }else{
-    x.font = '800 56px ' + FONT; x.fillStyle = '#2A8FC8'; x.fillText('Nueva BNA', P, P + 60);
+    x.font = '800 56px ' + FONT; x.fillStyle = '#2080B5'; x.fillText('Nueva BNA', P, P + 60);
     const lw = x.measureText('Nueva BNA').width; x.fillStyle = '#F28A3C'; x.fillText('+', P + lw, P + 60);
   }
   let y = P + LH;
-  rows.forEach(([k,v]) => {
+  rows.forEach(([k,v,v2], i) => {
     if(k === '#'){ y += 28; x.font = '700 36px ' + FONT; x.fillStyle = '#38485a'; x.fillText(v, P, y + 30); y += 50; return; }
+    if(i > 0 && rows[i-1][0] !== '#'){ x.fillStyle = '#E3E9EF'; x.fillRect(P, y - 3, W - 2*P, 1.5); }
+    if(k === '~'){
+      x.font = '500 24px ' + FONT; x.fillStyle = '#8996a3'; x.fillText(v, P, y + 46);
+      x.textAlign = 'right'; x.fillText(v2, W - P, y + 46); x.textAlign = 'left';
+      y += 86; return;
+    }
     x.font = '500 24px ' + FONT; x.fillStyle = '#8996a3'; x.fillText(k, P, y + 24);
     if(k === '@'){
-      x.font = '700 24px ' + FONT; const w = x.measureText(v).width + 36;
+      x.font = '400 24px ' + FONT; const w = x.measureText(v).width + 36;
       x.fillStyle = '#CDE7C9'; x.beginPath(); if(x.roundRect) x.roundRect(P, y + 36, w, 40, 10); else x.rect(P, y + 36, w, 40); x.fill();
-      x.fillStyle = '#2E6B26'; x.fillText(v, P + 18, y + 64);
+      x.fillStyle = '#3A4F3A'; x.fillText(v, P + 18, y + 64);
     } else {
       let fs = 30; x.font = '700 ' + fs + 'px ' + FONT;
       while(x.measureText(v).width > W - 2*P && fs > 16){ fs--; x.font = '700 ' + fs + 'px ' + FONT; }
@@ -2106,10 +2140,10 @@ function showMore(){
 }
 
 /* ---------- Eventos ---------- */
-const TILES_W = [['transfer','Transferir','out'],['ingresar','Ingresar dinero','down'],['loan','Préstamos','bank'],['pay','Pagar servicios','card'],
-                 ['na','Extraer efectivo','cash'],['na','Mis inversiones','chart'],['na','QR transporte','bus'],['na','Más opciones','plus']];
-const TILES_B = [['na','Compra venta USD','swap'],['na','Plazo fijo','cal'],['loan','Préstamos','bank'],['na','Turnos online','cal']];
-const tileHtml = ([act,label,ic]) => `<button class="tile" data-act="${act}">${icon(ic, 28)}<span>${esc(label)}</span></button>`;
+const TILES_W = [['transfer','Transferir','swapH'],['na','Extraer efectivo','atm'],['loan','Préstamos','cashOut'],['na','Recargar transporte','bus'],
+                 ['pay','Pagar servicios','dollarCircle'],['na','Mis inversiones','chart'],['na','QR transporte','busQr'],['na','Más opciones','plusCircle']];
+const TILES_B = [['na','Compra venta USD','swap'],['na','Plazo fijo','cal'],['loan','Préstamos','cashOut'],['na','Turnos online','cal']];
+const tileHtml = ([act,label,ic]) => `<button class="tile" data-act="${act}"><span class="tb">${icon(ic, 28)}</span><span>${esc(label)}</span></button>`;
 $('#tilesW').innerHTML = TILES_W.map(tileHtml).join('');
 $('#tilesB').innerHTML = TILES_B.map(tileHtml).join('');
 const NA_DEFAULT = 'Esta opción no está disponible en la simulación.';
@@ -2132,8 +2166,7 @@ function applyTab(t){
   curTab = t;
   const w = t === 'W';
   $('#viewW').hidden = !w; $('#viewB').hidden = w;
-  $('#tabW').classList.toggle('on', w); $('#tabB').classList.toggle('on', !w);
-  $('#tabW').setAttribute('aria-selected', w); $('#tabB').setAttribute('aria-selected', !w);
+  $('#app').classList.toggle('onW', w);
   $('#nHome').classList.toggle('on', w); $('#nCards').classList.toggle('on', !w);
   $('#nAct').classList.remove('on');
 }
@@ -2144,13 +2177,16 @@ function setTab(t){
   $('#viewW').hidden = true; $('#viewB').hidden = true; $('#tabLoad').hidden = false;
   setTimeout(() => { if(rev !== tabRev) return; $('#tabLoad').hidden = true; $('#view' + t).hidden = false; }, LOAD_MS);
 }
-$('#tabW').onclick = () => setTab('W');
-$('#tabB').onclick = () => setTab('B');
+{
+  const app = $('#app'), hdr = document.querySelector('#app .top'), bz = document.querySelector('.bluezone');
+  const sync = () => { const h = hdr.offsetHeight; app.style.setProperty('--hh', h + 'px'); app.style.setProperty('--tot', (h + bz.offsetHeight) + 'px'); };
+  if('ResizeObserver' in window){ const ro = new ResizeObserver(sync); ro.observe(hdr); ro.observe(bz); }
+  addEventListener('resize', sync); sync();
+}
 $('#nHome').onclick = () => { setTab('W'); window.scrollTo({top:0, behavior:'smooth'}); };
 $('#nCards').onclick = () => { setTab('B'); window.scrollTo({top:0, behavior:'smooth'}); };
 $('#nAct').onclick = () => go('Historial', () => showActivity());
 $('#nMore').onclick = () => unavail();
-$('#nQr').onclick = () => go('Pagar', () => showPay());
 $('#bellBtn').onclick = () => toast('No tenés notificaciones nuevas.');
 $('#benBtn').onclick = () => unavail();
 
@@ -2160,8 +2196,7 @@ function renderAccts(){ sc.innerHTML = ACCS.map(a => `
   <article class="acct" data-acc="${a.id}" aria-label="Cuenta ${esc(a.label)}">
     <span class="pill">${esc(a.label)}</span>
     <p class="bal" data-bal="${a.id}" style="margin-top:10px"></p>
-    <div class="flex items-center justify-between" style="margin-top:6px">
-      <p class="hint" style="margin:0">Alias: ${esc(a.alias)}</p>
+    <div class="flex items-center justify-between" style="margin-top:6px;justify-content:flex-end">
       <button class="share" data-share="${a.id}">${icon('share', 16)}Compartir</button>
     </div>
   </article>`).join(''); }
@@ -2185,11 +2220,11 @@ $('#refreshBtn').innerHTML = icon('refresh', 20);
 applyHelloAvatar();
 
 $('#bellBtn').innerHTML = icon('bell', 24);
+$('#helpBtn').innerHTML = icon('help', 22); $('#helpBtn').onclick = () => unavail();
 $('#nIcHome').innerHTML = icon('home', 22);
 $('#nIcCards').innerHTML = icon('card', 22);
 $('#nIcAct').innerHTML = icon('history', 22);
 $('#nIcMore').innerHTML = icon('menu', 22);
-$('#nQr').innerHTML = icon('qr', 34);
 $('#trophy').innerHTML = icon('trophy', 52);
 $('#sheetBack').innerHTML = icon('back');
 $('#receiptBack').innerHTML = icon('back');
@@ -2479,7 +2514,7 @@ function setInert(v){
 const lgUpd = () => { $('#lgGo').disabled = !$('#lgPw').value; };
 function lock(){
   SS.del('bna-auth'); SS.del('bna-ui'); closeSheet(); closeReceipt(); closeShare();
-  $('#lgHi').textContent = '¡Hola! ' + (state.profile.name || 'Alumno').toUpperCase();
+  $('#lgHi').textContent = '¡Hola! ' + (state.profile.name || 'Alumno').split(/[\s,]+/)[0].toUpperCase();
   $('#lgPw').value = ''; $('#lgPw').type = 'password'; $('#lgErr').textContent = '';
   $('#lgEye').innerHTML = icon('eye', 22);
   $('#lgGo').textContent = 'Continuar'; lgUpd();
