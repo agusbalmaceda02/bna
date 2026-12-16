@@ -119,6 +119,8 @@
   .lhead button{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
   .lhead h1{font-size:18px;font-weight:800;color:#fff}
   .lhead.rnd{border-radius:0 0 26px 26px}
+  /* Si debajo hay una extensión azul (.tband), el encabezado se recuadra para quedar unido a ella */
+  .lhead.sq{border-radius:0}
   .lhead.ctr{position:relative}
   .lhead.ctr h1{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
   .lhead.ctr button{position:relative;z-index:1}
@@ -717,6 +719,7 @@ function setSheet(title, html, focusInput=true, opts={}){
   sheetBody.style.background = opts.white ? '#fff' : '';
   sheetBody.style.background = '';
   sheetBody.innerHTML = html;
+  $('#sheetHead').classList.toggle('sq', !!sheetBody.querySelector('.tband'));
   sheet.hidden = false;
   sheetBody.scrollTop = 0;
   if(focusInput) setTimeout(() => { const i = sheetBody.querySelector('input'); if(i) i.focus(); }, 60);
